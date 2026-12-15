@@ -319,18 +319,18 @@ $("zip").onclick = async () => {
 };
 
 /* Publishing, same flow as LinkPro: the user's own Netlify account, no client secret */
-const CLIENT_ID = ""; // TODO: Client ID of a Netlify OAuth app whose redirect URI is https://easylandx.github.io/bizup // Client ID of BizUp's Netlify OAuth app
+const CLIENT_ID = "_YkUTHPScyc7BTufMwGtB2aips2YbhsyGBP40EJMhd0"; // Client ID of BizUp's Netlify OAuth app (redirect URI https://easylandx.github.io/bizup)
 const REDIRECT = "https://easylandx.github.io/bizup"; // must match that app's redirect URI exactly
 const API = "https://api.netlify.com/api/v1";
 const store = (area,k,v) => { try { const s = window[area]; if (v === undefined) return s.getItem(k); v === null ? s.removeItem(k) : s.setItem(k,v); return true; } catch { return null; } };
 const fields = ["name","bio","services","hours","gsrc","tel","wa","addr","maps","rating","reviews","color","lang","address","tpl"];
 
 function authorize() {
-  if (!CLIENT_ID) return say(tr("noclient"));
+  if (!CLIENT_ID) return sayBoth(tr("noclient"));
   const state = crypto.randomUUID();
   store("sessionStorage","bp_state",state);
   if (!store("sessionStorage","bp_draft",JSON.stringify({v:fields.map(f => $(f).value), photos})))
-    return say(tr("toobig"));
+    return sayBoth(tr("toobig"));
   location.assign("https://app.netlify.com/authorize?" + new URLSearchParams({client_id:CLIENT_ID, response_type:"token", redirect_uri:REDIRECT, state}));
 }
 async function api(path, method="GET", body, type="application/json") {
@@ -357,7 +357,7 @@ async function getSite() {
 }
 async function publish(canSignIn) {
   if (!ready()) return;
-  if (location.origin + location.pathname.replace(/(index\.html)?$/,"").replace(/\/$/,"") !== REDIRECT) return say(tr("hosted") + " " + REDIRECT);
+  if (location.origin + location.pathname.replace(/(index\.html)?$/,"").replace(/\/$/,"") !== REDIRECT) return sayBoth(tr("hosted") + " " + REDIRECT);
   if (!store("sessionStorage","bp_token")) return authorize();
   $("pub").disabled = true; sayBoth(tr("busy"));
   try {
@@ -401,7 +401,7 @@ if (back.has("access_token") || back.has("error")) {
   if (back.get("access_token") && expected && back.get("state") === expected) {
     store("sessionStorage","bp_token",back.get("access_token"));
     publish(false);
-  } else say(tr("denied"));
+  } else sayBoth(tr("denied"));
 }
 
 /* WhatsApp share button and help dialog, same behaviour as LinkPro. They follow the "Website language" selector. */
