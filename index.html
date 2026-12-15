@@ -147,7 +147,7 @@ const FREE_TPLS = ["classic","soft"], PRO_KEY = "bizup_pro_unlocked";
 const isPro = () => { try { return localStorage.getItem(PRO_KEY) === "true"; } catch { return false; } };
 const TPLES = {classic:"Clásica",bold:"Atrevida",elegant:"Elegante",dark:"Oscura",gallery:"Galería",soft:"Suave"};
 
-let photos = [];
+let photos = [], SITE_URL = ""; /* SITE_URL is set at publish time, so SEO tags can use absolute links */
 const say = t => $("msg").textContent = t;
 const sayBoth = (h, html) => { $("msg")[html ? "innerHTML" : "textContent"] = h; $("pubmsg")[html ? "innerHTML" : "textContent"] = h; };
 const esc = s => s.replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -193,9 +193,32 @@ function page(live) {
   const hrs = $("hours").value.split("\n").filter(x => x.trim()).map(x => `<li>${esc(x)}</li>`).join(""), revs = $("reviews").value.split("\n").filter(x => x.trim()).map(x => `<blockquote class="rv">${esc(x)}</blockquote>`).join("");
   const list = $("services").value.split("\n").filter(x => x.trim()).map(x => `<li>${esc(x)}</li>`).join("");
   const src = (p,i) => live ? `photo${i}.jpg` : p;
+  const name = bizName(), addrRaw = $("addr").value.trim();
+  const clean = s => s.replace(/\s+/g," ").trim();
+  const cut = (s,n) => s.length <= n ? s : s.slice(0,n-1).replace(/\s+\S*$/,"") + "…";
+  const parts = addrRaw.split(",").map(x => x.trim()).filter(Boolean);
+  let city = ""; for (const s of parts) { const m = s.match(/^\d{4,5}\s+(.+)/); if (m) { city = m[1]; break; } }
+  if (!city) city = parts.length > 2 ? parts[parts.length-2] : parts.length === 2 ? parts[1] : "";
+  const svc = $("services").value.split("\n").map(clean).filter(Boolean);
+  const title = city && (name + " · " + city).length <= 60 ? name + " · " + city : name;
+  let desc = clean($("bio").value);
+  if (desc.length < 40) desc = clean([desc, es ? `${name}${city ? " en " + city : ""}.` : `${name}${city ? " in " + city : ""}.`, svc.length ? svc.slice(0,4).join(", ") + "." : "", wa ? (es ? "Escríbenos por WhatsApp." : "Message us on WhatsApp.") : ""].filter(Boolean).join(" "));
+  desc = cut(desc, 155);
+  const base = SITE_URL ? esc(SITE_URL) + "/" : "", ogImg = base + "og.jpg";
+  const ld = {"@context":"https://schema.org","@type":"LocalBusiness",name,description:desc};
+  if (base) { ld.url = SITE_URL + "/"; ld.image = SITE_URL + "/og.jpg"; }
+  if (tel) ld.telephone = tel;
+  if (addrRaw) ld.address = {"@type":"PostalAddress",streetAddress:parts.length > 1 ? parts[0] : addrRaw,...(city && {addressLocality:city})};
+  if (isUrl(mp)) ld.hasMap = mp;
+  const seo = `<meta name="description" content="${esc(desc)}">` + (live ? `
+<meta name="robots" content="index,follow,max-image-preview:large">${base ? `<link rel="canonical" href="${base}">` : ""}
+<meta property="og:type" content="website"><meta property="og:site_name" content="${esc(name)}"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}">${base ? `<meta property="og:url" content="${base}">` : ""}
+<meta property="og:image" content="${ogImg}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="${esc(name)}"><meta property="og:locale" content="${es ? "es_ES" : "en_US"}">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${esc(title)}"><meta name="twitter:description" content="${esc(desc)}"><meta name="twitter:image" content="${ogImg}">
+<script type="application/ld+json">${JSON.stringify(ld).replace(/</g,"\\u003c")}<\/script>` : "");
   return `<!doctype html><html lang="${es?"es":"en"}"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>${esc(bizName())}</title><meta name="theme-color" content="${c}">
+<title>${esc(title)}</title>${seo}<meta name="theme-color" content="${c}">
 ${live?'<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png">':""}
 <style>*{box-sizing:border-box}body{margin:0;font:17px/1.6 system-ui,sans-serif;padding:calc(32px + env(safe-area-inset-top)) 24px calc(48px + env(safe-area-inset-bottom))}
 main{max-width:640px;margin:auto}img{display:block;width:100%;object-fit:cover}.g{display:grid;grid-template-columns:1fr 1fr;gap:10px}.g img{aspect-ratio:1;border-radius:20px}
@@ -289,6 +312,36 @@ async function icon(size) {
   return cv.toDataURL("image/png").split(",")[1];
 }
 
+/* 1200x630 preview card for WhatsApp, Facebook, X...: first photo cropped to fill, business name on top */
+async function ogImage() {
+  const W = 1200, H = 630, cv = document.createElement("canvas"); cv.width = W; cv.height = H;
+  const x = cv.getContext("2d"), c = $("color").value;
+  x.fillStyle = c; x.fillRect(0,0,W,H);
+  let drawn = false;
+  if (photos[0]) try {
+    const img = await createImageBitmap(await (await fetch(photos[0])).blob());
+    const k = Math.max(W/img.width, H/img.height), w = img.width*k, h = img.height*k;
+    x.drawImage(img, (W-w)/2, (H-h)/2, w, h); drawn = true;
+    const g = x.createLinearGradient(0,H*.3,0,H); g.addColorStop(0,"rgba(0,0,0,0)"); g.addColorStop(1,"rgba(0,0,0,.78)");
+    x.fillStyle = g; x.fillRect(0,0,W,H);
+  } catch {}
+  x.fillStyle = drawn ? "#fff" : (lum(c) > .45 ? "#111" : "#fff");
+  x.textBaseline = "alphabetic"; x.font = "bold 76px system-ui, sans-serif";
+  const words = bizName().split(/\s+/), lines = [""];
+  for (const w of words) {
+    const t = (lines[lines.length-1] + " " + w).trim();
+    if (x.measureText(t).width <= W - 120 || !lines[lines.length-1]) lines[lines.length-1] = t; else lines.push(w);
+  }
+  if (lines.length > 2) { lines.length = 2; lines[1] = lines[1].replace(/\s*\S*$/,"") + "…"; }
+  let y = H - 70 - (lines.length - 1) * 88;
+  const addr = $("addr").value.split(",").map(t => t.trim()).filter(Boolean), sub = addr.length > 2 ? addr[addr.length-2].replace(/^\d{4,5}\s+/,"") : addr.length === 2 ? addr[1] : "";
+  if (sub) { x.font = "500 38px system-ui, sans-serif"; x.globalAlpha = .9; x.fillText("📍 " + sub, 60, H - 56); x.globalAlpha = 1; y -= 56; x.font = "bold 76px system-ui, sans-serif"; }
+  lines.forEach((t,i) => x.fillText(t, 60, y + i*88));
+  let out = cv.toDataURL("image/jpeg", .85);
+  if (out.length > 380000) out = cv.toDataURL("image/jpeg", .68); /* keep it light: WhatsApp skips big previews */
+  return out.split(",")[1];
+}
+
 async function build() {
   const out = {}, name = bizName(), ver = Date.now();
   const bin = b => Uint8Array.from(atob(b), c => c.charCodeAt(0));
@@ -297,6 +350,9 @@ async function build() {
   photos.forEach((p,i) => add(`photo${i}.jpg`, bin(p.split(",")[1])));
   for (const s of [192,512]) add(`icon-${s}.png`, bin(await icon(s)));
   add("apple-touch-icon.png", bin(await icon(180)));
+  add("og.jpg", bin(await ogImage()));
+  add("robots.txt", "User-agent: *\nAllow: /\n" + (SITE_URL ? `Sitemap: ${SITE_URL}/sitemap.xml\n` : ""));
+  if (SITE_URL) add("sitemap.xml", `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>${SITE_URL}/</loc><lastmod>${new Date().toISOString().slice(0,10)}</lastmod></url></urlset>\n`);
   add("manifest.webmanifest", JSON.stringify({name, short_name:name.slice(0,12), start_url:"./", display:"standalone", background_color:"#f8fbff", theme_color:$("color").value,
     icons:[192,512].map(s => ({src:`icon-${s}.png`, sizes:`${s}x${s}`, type:"image/png"}))}));
   const files = ["./","index.html","manifest.webmanifest",...photos.map((_,i)=>`photo${i}.jpg`)];
@@ -313,6 +369,7 @@ $("zip").onclick = async () => {
   if (!ready()) return;
   const a = document.createElement("a");
   const z = new JSZip();
+  SITE_URL = ""; /* a downloaded zip has no known address yet, so no absolute links */
   for (const [f, d] of Object.entries(await build())) z.file(f, d);
   a.href = URL.createObjectURL(await z.generateAsync({type:"blob"})); a.download = slug() + ".zip"; a.click();
   say(tr("zipdone"));
@@ -363,6 +420,7 @@ async function publish(canSignIn) {
   try {
     const hash = async b => Array.from(new Uint8Array(await crypto.subtle.digest("SHA-1",b)), n => n.toString(16).padStart(2,"0")).join("");
     const site = await getSite(), files = {}, up = [];
+    SITE_URL = (site.ssl_url || site.url || "https://" + site.name + ".netlify.app").replace(/\/+$/,"");
     for (const [f, bytes] of Object.entries(await build())) {
       const sha = await hash(bytes); files["/" + f] = sha; up.push([f,sha,bytes]);
     }
