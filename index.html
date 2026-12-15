@@ -102,6 +102,7 @@ body.free #fill::after{content:"PRO";margin-left:8px;padding:1px 7px;border-radi
 <button id="fill" class="alt" data-ui="fill">Fill from Google</button>
 <small data-ui="fillnote">Paste the link from Google Maps (Share) or type the name and city. Import only your own business.</small>
 <p id="msg" role="status"></p>
+<label for="btype" data-ui="btype">Business type</label><select id="btype"></select>
 <label for="name" data-ui="name">Business name</label><input id="name" placeholder="Café Central">
 <label for="bio" data-ui="bio">Description</label><textarea id="bio" rows="3"></textarea>
 <label for="services" data-ui="services">Services, one per line</label><textarea id="services" rows="4" data-ph="svcph" placeholder="Menu del día - 14 €"></textarea>
@@ -185,6 +186,73 @@ soft:(c,fg)=>`body{${tint(c,14)};color:#201b1d}main{text-align:center}.hero,ul,.
 .hero img{aspect-ratio:1;border-radius:20px}h1{font-size:2rem;margin:18px 0 6px;color:${c}}ul{padding:6px 20px}li{border-bottom:1px solid #0001}li:last-child{border:0}
 a.b{border-radius:99px;background:${c};color:${fg};box-shadow:0 8px 20px ${c}55}.cta{padding:6px 16px}.g img{border-radius:20px}`
 };
+/* ===== Business types: detection + design and content per type. No type = the generic page. ===== */
+const TYPES = {
+food:{k:"food",color:"#b5451b",ld:"Restaurant",lay:"menu",label:["Restaurante, café o bar","Restaurant, café or bar"],cta:["Reservar mesa","Book a table"],msg:["Hola, quisiera reservar una mesa.","Hi, I'd like to book a table."],svcH:["Carta","Menu"],hrsH:["Horario","Opening hours"],ph:["Menú del día - 14 €","Daily menu - 14 €"]},
+beauty:{k:"beauty",color:"#b76e79",ld:"BeautySalon",lay:"menu",label:["Belleza, peluquería o estética","Beauty, hair or aesthetics"],cta:["Pedir cita","Book an appointment"],msg:["Hola, quisiera pedir cita.","Hi, I'd like to book an appointment."],svcH:["Tratamientos","Treatments"],hrsH:["Horario","Opening hours"],ph:["Manicura semipermanente - 25 €","Gel manicure - 25 €"],
+  st:{h:["Reserva tu cita","Book your visit"],s:[["Escríbenos por WhatsApp","Elige día y hora","Ven y relájate"],["Message us on WhatsApp","Pick a day and time","Come and relax"]]}},
+health:{k:"health",color:"#0f8b8d",ld:"MedicalBusiness",lay:"cards",label:["Salud, clínica o bienestar","Health, clinic or wellness"],cta:["Pedir cita","Book an appointment"],msg:["Hola, quisiera pedir una cita.","Hi, I'd like to book an appointment."],svcH:["Especialidades y servicios","Specialties and services"],hrsH:["Horario de consulta","Consultation hours"],ph:["Primera consulta - 40 €","First consultation - 40 €"],
+  st:{h:["Cómo pedir cita","How to book"],s:[["Escríbenos o llámanos","Buscamos el mejor horario para ti","Te atendemos en consulta"],["Message or call us","We find the best time for you","We see you at the clinic"]]}},
+fitness:{k:"fitness",color:"#e4572e",ld:"SportsActivityLocation",lay:"class",label:["Deporte, gimnasio o entrenamiento","Sport, gym or training"],cta:["Reservar clase","Book a class"],msg:["Hola, quisiera reservar una clase.","Hi, I'd like to book a class."],svcH:["Clases y programas","Classes and programs"],hrsH:["Horario de clases","Class schedule"],ph:["Clase de Pilates - 10 €","Pilates class - 10 €"],
+  st:{h:["Empieza hoy","Start today"],s:[["Escríbenos","Elige tu clase","Entrena"],["Message us","Pick your class","Train"]]}},
+shop:{k:"shop",color:"#d9822b",ld:"Store",lay:"cards",label:["Tienda o comercio","Shop or store"],cta:["Preguntar por un producto","Ask about a product"],msg:["Hola, quisiera información sobre un producto.","Hi, I'd like information about a product."],svcH:["Productos y categorías","Products and categories"],hrsH:["Horario de tienda","Store hours"],ph:["Bolsos de piel - desde 30 €","Leather bags - from 30 €"]},
+pro:{k:"pro",color:"#1f4e79",ld:"ProfessionalService",lay:"cards",label:["Servicios profesionales u oficios","Professional services or trades"],cta:["Pedir presupuesto","Get a quote"],msg:["Hola, quisiera pedir un presupuesto.","Hi, I'd like to get a quote."],svcH:["Servicios","Services"],hrsH:["Horario de atención","Opening hours"],ph:["Reforma de baño - presupuesto","Bathroom renovation - quote"],
+  st:{h:["Cómo trabajamos","How we work"],s:[["Cuéntanos qué necesitas","Te enviamos un presupuesto","Nos ponemos manos a la obra"],["Tell us what you need","We send you a quote","We get to work"]]}},
+stay:{k:"stay",color:"#8a6d3b",ld:"LodgingBusiness",lay:"cards",label:["Hotel o alojamiento","Hotel or lodging"],cta:["Reservar","Book now"],msg:["Hola, quisiera reservar una estancia.","Hi, I'd like to book a stay."],svcH:["Habitaciones y servicios","Rooms and amenities"],hrsH:["Recepción y horarios","Reception and hours"],ph:["Habitación doble - 90 € / noche","Double room - 90 € / night"],
+  st:{h:["Reserva tu estancia","Book your stay"],s:[["Escríbenos con tus fechas","Te confirmamos disponibilidad","Prepárate para llegar"],["Message us your dates","We confirm availability","Get ready to arrive"]]}}
+};
+/* keywords (Spanish + English + Google place types); first matching type wins, in this order */
+const TYPE_KW = [
+["stay","hotel|hostal|hostel|apartament|alojamiento|lodging|b&b|bed and breakfast|bed & breakfast|casa rural|guest ?house|resort|camping|vacacional|pensi[oó]n|posada|parador"],
+["health","cl[ií]nic|dentist|dental|m[eé]dic|medical|doctor|dr\\.|dra\\.|fisioter|physio|psic[oó]log|psycholog|nutri|podolog|veterinar|[oó]ptic|optic|farmacia|pharmacy|osteopat|terapia|therapy|hospital|salud|health|dermat|pediatr|ginecol|cardiolog|otorrino|hemat|oftalm|logoped|quiropr|chiropr"],
+["beauty","peluquer|barber|belleza|beauty|nails|u[ñn]as|manicur|pedicur|est[eé]tic|aesthetic|spa(?![a-z])|pesta[ñn]as|lash|cejas|brow|depilaci|l[aá]ser|laser|hair|sal[oó]n|salon|maquillaje|makeup|tattoo|tatuaj|masaj|massage|cosmet|skin ?care|keratin|microblading"],
+["fitness","gym|gimnasio|fitness|yoga|pilates|crossfit|entrenad|trainer|boxeo|boxing|danza|dance|p[aá]del|nataci[oó]n|swim|deport|sport|artes marciales|martial|zumba|spinning|calistenia|running|escalada"],
+["food","restaurant|caf[eé](?![a-z])|cafeter|coffee|bar(?![a-z])|tapas|pizz|panader|bakery|pasteler|helader|ice cream|bistro|brunch|cervecer|brewery|taberna|asador|sushi|burger|hamburgues|gastro|catering|meal|comida|food|pub(?![a-z])|chiringuito|vermut|marisquer|kebab|donut|churrer"],
+["shop","tienda|shop(?![a-z])|store(?![a-z])|boutique|librer|bookstore|florister|florist|flower|jugueter|toy|ropa|clothing|joyer|jewel|supermercado|supermarket|mercado|market(?![a-z])|regalo|gift|vinoteca|zapater|shoe|moda|fashion|outlet|decoraci|muebl|furniture|electr[oó]nic|bicicl|bike|papeler|estanco"],
+["pro","abogad|lawyer|law(?![a-z])|legal|asesor|gestor|contab|account|inmobiliar|real estate|fontaner|plumb|electricist|electrician|cerrajer|locksmith|reforma|construc|contractor|pintor|painter|mudanza|moving|taller|mechanic|mec[aá]nic|car repair|autoescuela|seguros|insurance|consult|agencia|agency|arquitect|architect|notar|limpieza|cleaning|fotogr|photograph|dise[ñn]|design|ingenier|engineer|traduc|finance"]
+].map(([k,w]) => [k, new RegExp("(?:^|[^a-záéíóúüñ])(?:" + w + ")", "i")]);
+const matchType = str => { for (const [k,re] of TYPE_KW) if (re.test(str)) return k; return ""; };
+/* Google place types first (the primary type comes first), then free text: name, description, what the user typed */
+function detectType(types, text) {
+  for (const t of types || []) { const k = t && matchType(String(t).replace(/_/g," ")); if (k) return k; }
+  return matchType(String(text || ""));
+}
+let typeManual = false, colorTouched = false;
+function drawTypes() {
+  const s = $("btype"), v = s.value, es = L() === "es";
+  s.innerHTML = `<option value="">${tr("btAuto")}</option>` + Object.values(TYPES).map(b => `<option value="${b.k}">${b.label[es?0:1]}</option>`).join("");
+  s.value = v;
+  $("services").placeholder = TYPES[v] ? TYPES[v].ph[es?0:1] : tr("svcph");
+}
+function applyTypeColor() { if (!colorTouched) { const b = TYPES[$("btype").value]; $("color").value = b ? b.color : "#1a73e8"; markTpl(); } }
+function typeChanged() { drawTypes(); applyTypeColor(); preview(); }
+function autoType(types, text) { if (typeManual) return; const t = detectType(types, text); if (t && t !== $("btype").value) { $("btype").value = t; typeChanged(); } }
+$("btype").addEventListener("change", () => { typeManual = !!$("btype").value; typeChanged(); });
+$("name").addEventListener("change", () => autoType([], $("name").value));
+$("color").addEventListener("input", () => colorTouched = true);
+
+const TCOMMON = (c,fg) => `.cards{display:grid;grid-template-columns:1fr 1fr;gap:10px}.card{padding:14px;border-radius:14px;background:rgba(128,128,128,.12);text-align:left}.card em,.cls em{display:block;font-style:normal;opacity:.7;font-size:.9rem;margin-top:4px}
+.steps{padding:0;list-style:none;text-align:left}.steps li{display:flex;gap:12px;align-items:center;padding:8px 0}.steps b{flex:none;width:34px;height:34px;border-radius:50%;background:${c};color:${fg};display:flex;align-items:center;justify-content:center}
+.menu li{display:flex;gap:8px;align-items:baseline;text-align:left}.menu i{flex:1;border-bottom:2px dotted currentColor;opacity:.3}.menu b{white-space:nowrap}
+@media(max-width:420px){.cards{grid-template-columns:1fr}}`;
+const TCSS = {
+food:(c,fg)=>TCOMMON(c,fg)+`body.t-food{font-family:Georgia,"Times New Roman",serif}.t-food h1,.t-food h2{font-family:Georgia,serif;font-style:italic}.t-food h2{font-size:1.6rem;color:${c};text-align:center;margin:36px 0 8px}
+.t-food h2::before,.t-food h2::after{content:"✦";font-size:.6em;margin:0 12px;opacity:.6;vertical-align:middle}.t-food .menu li{padding:10px 4px;border:0}.t-food .menu b{color:${c}}`,
+beauty:(c,fg)=>TCOMMON(c,fg)+`body.t-beauty{font-family:"Helvetica Neue",Arial,sans-serif}.t-beauty h1{font-weight:300;letter-spacing:.08em}.t-beauty h2{font-weight:300;letter-spacing:.3em;text-transform:uppercase;font-size:.95rem;text-align:center;color:${c};margin:36px 0 8px}
+.t-beauty .hero img{border-radius:200px 200px 24px 24px}.t-beauty .menu li{padding:12px 2px;border-bottom:1px solid ${c}44}.t-beauty .menu i{display:none}.t-beauty .menu span{flex:1}.t-beauty .menu b{font-weight:400;color:${c}}`,
+health:(c,fg)=>TCOMMON(c,fg)+`.t-health h2{font-size:1.25rem;color:${c};display:flex;align-items:center;gap:10px;margin:32px 0 10px}.t-health h2::before{content:"";width:6px;height:1.2em;border-radius:3px;background:${c}}
+.t-health .card{border-radius:16px}.t-health .card::before{content:"✓";color:${c};font-weight:800;margin-right:8px}.t-health .card span{font-weight:600}.t-health main{text-align:left}.t-health .cta{display:grid;gap:4px}`,
+fitness:(c,fg)=>TCOMMON(c,fg)+`body.t-fitness{font-family:system-ui,"Arial Narrow",sans-serif}.t-fitness h1{text-transform:uppercase;font-weight:900;font-style:italic;letter-spacing:-.01em}.t-fitness h2{text-transform:uppercase;font-weight:900;font-style:italic;color:${c};letter-spacing:.04em;margin:32px 0 8px}
+.cls{list-style:none;padding:0;counter-reset:n}.cls li{display:flex;gap:14px;align-items:center;padding:14px 12px;border-left:6px solid ${c};margin:8px 0;background:rgba(128,128,128,.12);font-weight:800;text-transform:uppercase;text-align:left}
+.cls li::before{counter-increment:n;content:counter(n,decimal-leading-zero);color:${c};font-size:1.4rem}.cls em{margin:0 0 0 auto}.t-fitness a.b{text-transform:uppercase;letter-spacing:.06em;font-weight:900}`,
+shop:(c,fg)=>TCOMMON(c,fg)+`.t-shop h2{font-size:1.3rem;margin:32px 0 10px}.t-shop .card{padding:0;overflow:hidden}.t-shop .card::before{content:"";display:block;height:56px;background:${c};opacity:.85}
+.t-shop .card span{display:block;padding:10px 14px 0;font-weight:700}.t-shop .card em{padding:0 14px 12px}.t-shop .card span:last-child{padding-bottom:12px}`,
+pro:(c,fg)=>TCOMMON(c,fg)+`.t-pro main{text-align:left}.t-pro h1{letter-spacing:-.02em;font-weight:800}.t-pro h2{font-size:1.2rem;border-bottom:3px solid ${c};padding-bottom:6px;display:inline-block;margin:32px 0 12px}
+.t-pro .card{border-left:4px solid ${c};border-radius:10px}.t-pro .card::after{content:"→";float:right;color:${c};font-weight:700}`,
+stay:(c,fg)=>TCOMMON(c,fg)+`body.t-stay{font-family:Georgia,"Times New Roman",serif}.t-stay h1{font-weight:400;letter-spacing:.06em}.t-stay h2{font-weight:400;text-align:center;font-style:italic;color:${c};font-size:1.5rem;margin:36px 0 10px}
+.t-stay .card{text-align:center;border:1px solid ${c}55;background:transparent}.t-stay .card::before{content:"◆";display:block;color:${c};font-size:.7rem;margin-bottom:4px}`
+};
+
 function page(live) {
   const v = id => esc($(id).value.trim()), es = $("lang").value === "es";
   const c = $("color").value, wa = $("wa").value.replace(/\D/g,""), fg = lum(c) > .45 ? "#111" : "#fff";
@@ -204,8 +272,19 @@ function page(live) {
   let desc = clean($("bio").value);
   if (desc.length < 40) desc = clean([desc, es ? `${name}${city ? " en " + city : ""}.` : `${name}${city ? " in " + city : ""}.`, svc.length ? svc.slice(0,4).join(", ") + "." : "", wa ? (es ? "Escríbenos por WhatsApp." : "Message us on WhatsApp.") : ""].filter(Boolean).join(" "));
   desc = cut(desc, 155);
+  const bt = TYPES[$("btype").value] || null, g = a => a[es?0:1];
+  const priceSplit = x => { const m = x.match(/^(.+?)\s+[-–—]\s+([^-–—]*\d[^-–—]*)$/); return m ? [esc(m[1]), esc(m[2])] : [esc(x), ""]; };
+  let svcBlock = list ? `<h2>${es?"Servicios":"Services"}</h2><ul>${list}</ul>` : "";
+  if (bt && svc.length) { const rows = svc.map(priceSplit), em = p => p ? `<em>${p}</em>` : "";
+    svcBlock = `<h2>${g(bt.svcH)}</h2>` + (bt.lay === "menu" ? `<ul class="menu">${rows.map(([n,p]) => `<li><span>${n}</span>${p ? `<i></i><b>${p}</b>` : ""}</li>`).join("")}</ul>`
+      : bt.lay === "class" ? `<ul class="cls">${rows.map(([n,p]) => `<li><span>${n}</span>${em(p)}</li>`).join("")}</ul>`
+      : `<div class="cards">${rows.map(([n,p]) => `<div class="card"><span>${n}</span>${em(p)}</div>`).join("")}</div>`); }
+  const hrsH = bt ? g(bt.hrsH) : es ? "Horario" : "Opening hours";
+  const stepsHtml = bt && bt.st ? `<h2>${g(bt.st.h)}</h2><ol class="steps">${g(bt.st.s).map((x,i) => `<li><b>${i+1}</b><span>${x}</span></li>`).join("")}</ol>` : "";
+  const waLabel = bt ? g(bt.cta) : es ? "Escribir por WhatsApp" : "Message on WhatsApp";
+  const waHref = "https://wa.me/" + wa + (bt ? "?text=" + encodeURIComponent(g(bt.msg)) : "");
   const base = SITE_URL ? esc(SITE_URL) + "/" : "", ogImg = base + "og.jpg";
-  const ld = {"@context":"https://schema.org","@type":"LocalBusiness",name,description:desc};
+  const ld = {"@context":"https://schema.org","@type":bt ? bt.ld : "LocalBusiness",name,description:desc};
   if (base) { ld.url = SITE_URL + "/"; ld.image = SITE_URL + "/og.jpg"; }
   if (tel) ld.telephone = tel;
   if (addrRaw) ld.address = {"@type":"PostalAddress",streetAddress:parts.length > 1 ? parts[0] : addrRaw,...(city && {addressLocality:city})};
@@ -225,11 +304,12 @@ main{max-width:640px;margin:auto}img{display:block;width:100%;object-fit:cover}.
 ul{list-style:none;padding:0}li{padding:12px}a.b{display:block;margin:12px 0;padding:15px;font-weight:700;text-align:center;text-decoration:none}
 a{color:inherit}small{display:block;margin-top:32px;opacity:.6;text-align:center}.bio{white-space:pre-line}
 ${CSS[tpl](c,fg,!!photos[0])}.rv{margin:12px 0;padding:14px;border-radius:14px;background:rgba(128,128,128,.12)}
-</style></head><body><main>
+${bt ? TCSS[bt.k](c,fg) : ""}</style></head><body${bt ? ` class="t-${bt.k}"` : ""}><main>
 <header class="hero">${photos[0]?`<img src="${src(photos[0],0)}" alt="${esc(bizName())}">`:""}<div class="hd"><h1>${esc(bizName())}</h1><p class="bio">${v("bio")}</p>${rate?`<p>⭐ ${rate}${es?" reseñas":" reviews"}</p>`:""}</div></header>
-${wa||tel||mp?`<div class="cta">${wa?`<a class="b" href="https://wa.me/${wa}">${es?"Escribir por WhatsApp":"Message on WhatsApp"}</a>`:""}${tel?`<a class="b" href="tel:${tel}">${es?"Llamar":"Call"}</a>`:""}${mp?`<a class="b" href="${esc(mp)}">${es?"Cómo llegar":"Get directions"}</a>`:""}</div>`:""}
-${list?`<h2>${es?"Servicios":"Services"}</h2><ul>${list}</ul>`:""}
-${hrs?`<h2>${es?"Horario":"Opening hours"}</h2><ul>${hrs}</ul>`:""}
+${wa||tel||mp?`<div class="cta">${wa?`<a class="b" href="${waHref}">${waLabel}</a>`:""}${tel?`<a class="b" href="tel:${tel}">${es?"Llamar":"Call"}</a>`:""}${mp?`<a class="b" href="${esc(mp)}">${es?"Cómo llegar":"Get directions"}</a>`:""}</div>`:""}
+${svcBlock}
+${hrs?`<h2>${hrsH}</h2><ul>${hrs}</ul>`:""}
+${stepsHtml}
 <div class="g">${photos.slice(1).map((p,i)=>`<img src="${src(p,i+1)}" alt="">`).join("")}</div>
 ${revs?`<h2>${es?"Opiniones":"Reviews"}</h2>${revs}`:""}
 ${v("addr")?`<p style="text-align:center">📍 ${v("addr")}</p>`:""}
@@ -272,6 +352,7 @@ $("fill").onclick = async () => {
   if (!WORKER) return say(tr("noworker"));
   if (!q) return say(tr("nouser"));
   $("fill").disabled = true; $("pubmsg").textContent = ""; say(tr("reading"));
+  autoType([], q); /* what the user typed, e.g. "Peluquería Ana, Madrid" */
   try {
     const r = await fetch(WORKER + "?q=" + encodeURIComponent(q) + "&lang=" + L()), d = await r.json();
     if (!r.ok) throw new Error(d.error);
@@ -282,6 +363,7 @@ $("fill").onclick = async () => {
     set("reviews", (d.reviews || []).map(x => `${x.author}: ${x.text.replace(/\s+/g," ").slice(0,220)} (${"★".repeat(x.rating)})`).join("\n"));
     if (/^\+34\s?[67]/.test(d.phone || "")) $("wa").value = d.phone;
     if (!$("address").value) $("address").value = slug();
+    autoType([d.primaryType, ...(Array.isArray(d.types) ? d.types : []), d.type, d.category], [d.name, d.bio, (d.services || []).join(" ")].join(" "));
     const got = await Promise.allSettled((d.photos || []).slice(0, isPro() ? 8 : 3).map(async u => {
       const p = await fetch(WORKER + "?img=" + encodeURIComponent(u));
       if (!p.ok) throw new Error();
@@ -380,7 +462,7 @@ const CLIENT_ID = "_YkUTHPScyc7BTufMwGtB2aips2YbhsyGBP40EJMhd0"; // Client ID of
 const REDIRECT = "https://easylandx.github.io/biz"; // must match that app's redirect URI exactly
 const API = "https://api.netlify.com/api/v1";
 const store = (area,k,v) => { try { const s = window[area]; if (v === undefined) return s.getItem(k); v === null ? s.removeItem(k) : s.setItem(k,v); return true; } catch { return null; } };
-const fields = ["name","bio","services","hours","gsrc","tel","wa","addr","maps","rating","reviews","color","lang","address","tpl"];
+const fields = ["name","bio","services","hours","gsrc","tel","wa","addr","maps","rating","reviews","color","lang","address","tpl","btype"];
 
 function authorize() {
   if (!CLIENT_ID) return sayBoth(tr("noclient"));
@@ -496,7 +578,7 @@ f_tpl:"The Bold, Elegant, Dark and Gallery templates are Pro features.",f_photos
 upBad:"That code is not valid. Check it and try again.",upSave:"Could not save the unlock in this browser. Allow storage and try again.",unlocked:"Pro unlocked ✓",badUrl:"That unlock code is not valid.",
 tag:"Turn your Google listing into a website and app",gsrc:"Google Maps link, or business name and city",hours:"Opening hours, one per line",tel:"Phone",maps:"Google Maps link (optional)",rating:"Rating (optional)",reviews:"Reviews to show, one per line (Name: text)",fill:"Fill from Google",fillnote:"Paste the link from Google Maps (Share) or type the name and city. Import only your own business.",name:"Business name",bio:"Description",services:"Services, one per line",svcph:"Menu del día - 14 €",wa:"WhatsApp number with country code",addr:"Address (optional)",files:"Photos (3 free, up to 8 with Pro; the first is the cover)",lang:"Language (app and website)",address:"Page address (optional)",pub:"Publish to my Netlify",zip:"Download ZIP",phs:"Publishing help",
 php:"The first time, sign up or log in to Netlify (free) and allow access. The site is created in your own account. New accounts may keep it private: tap <b>Make it public</b>. Each publish uses 15 of the free plan's 300 monthly credits.",
-tplLabel:"Template",color:"Colour",preview:"Preview",switchTo:"Cambiar a español",
+btype:"Business type",btAuto:"Automatic (generic if not detected)",tplLabel:"Template",color:"Colour",preview:"Preview",switchTo:"Cambiar a español",
 badphoto:"One photo could not be read. Try JPG or PNG.",noworker:"Google import is not set up yet: add the Worker address.",nouser:"Paste a Google Maps link or type the business name and city first.",reading:"Reading Google…",
 done:n=>`Done, ${n} photos added. Check every field before publishing.`,fillfail:"Could not find that business. Try the name and city.",zipdone:"Unzip it, then drag the folder onto app.netlify.com/drop",noclient:"Publishing is not set up yet: add the Netlify Client ID.",toobig:"The photos are too large to keep while signing in. Use fewer photos.",hosted:"Publishing only works at",busy:"Publishing…",live:"Your site is published:",makepublic:"Make it public",manage:"Manage it in Netlify",taken:"That address is already taken. Try another one.",perr:"Publishing failed. Please try again.",denied:"Netlify access was not granted."},
 es:{credit:'Creado por <a href="https://easylandx.github.io" target="_blank" rel="noopener">easylandx</a>',goproT:"Mira qué desbloquea BizUp Pro",activeT:"Tus funciones Pro están desbloqueadas en este dispositivo",upTitle:"⭐ BizUp Pro",upClose:"Cerrar",upIntro:"Pro desbloquea:",
@@ -506,7 +588,7 @@ f_tpl:"Las plantillas Atrevida, Elegante, Oscura y Galería son funciones Pro.",
 upBad:"Ese código no es válido. Revísalo e inténtalo de nuevo.",upSave:"No se pudo guardar el desbloqueo en este navegador. Permite el almacenamiento e inténtalo de nuevo.",unlocked:"Pro desbloqueado ✓",badUrl:"Ese código de desbloqueo no es válido.",
 tag:"Convierte tu ficha de Google en una web y una app",gsrc:"Enlace de Google Maps, o nombre y ciudad del negocio",hours:"Horario, uno por línea",tel:"Teléfono",maps:"Enlace de Google Maps (opcional)",rating:"Valoración (opcional)",reviews:"Opiniones a mostrar, una por línea (Nombre: texto)",fill:"Rellenar desde Google",fillnote:"Pega el enlace de Google Maps (Compartir) o escribe nombre y ciudad. Importa solo tu propio negocio.",name:"Nombre del negocio",bio:"Descripción",services:"Servicios, uno por línea",svcph:"Menú del día - 14 €",wa:"WhatsApp con prefijo del país",addr:"Dirección (opcional)",files:"Fotos (3 gratis, hasta 8 con Pro; la primera es la portada)",lang:"Idioma (app y web)",address:"Dirección de tu página (opcional)",pub:"Publicar en mi Netlify",zip:"Descargar ZIP",phs:"Ayuda para publicar",
 php:"La primera vez, regístrate o entra en Netlify (gratis) y da permiso. La web se crea en tu propia cuenta. Las cuentas nuevas pueden dejarla en privado: toca <b>Hazla pública</b>. Cada publicación gasta 15 de los 300 créditos mensuales del plan gratuito.",
-tplLabel:"Plantilla",color:"Color",preview:"Vista previa",switchTo:"Switch to English",
+btype:"Tipo de negocio",btAuto:"Automático (genérico si no se detecta)",tplLabel:"Plantilla",color:"Color",preview:"Vista previa",switchTo:"Switch to English",
 badphoto:"No se pudo leer una foto. Prueba con JPG o PNG.",noworker:"La importación de Google aún no está configurada: añade la dirección del Worker.",nouser:"Pega un enlace de Google Maps o escribe nombre y ciudad primero.",reading:"Leyendo Google…",
 done:n=>`Listo, ${n} fotos añadidas. Revisa cada campo antes de publicar.`,fillfail:"No se encontró el negocio. Prueba con nombre y ciudad.",zipdone:"Descomprímelo y arrastra la carpeta a app.netlify.com/drop",noclient:"La publicación aún no está configurada: añade el Client ID de Netlify.",toobig:"Las fotos son demasiado grandes para guardarlas al iniciar sesión. Usa menos fotos.",hosted:"Solo se puede publicar desde",busy:"Publicando…",live:"Tu web está publicada:",makepublic:"Hazla pública",manage:"Gestiónala en Netlify",taken:"Esa dirección ya está ocupada. Prueba con otra.",perr:"No se pudo publicar. Inténtalo de nuevo.",denied:"No se concedió acceso a Netlify."}};
 /* FREE vs PRO. The code is checked in the browser and the unlock is saved only in this browser. */
@@ -572,7 +654,7 @@ function applyLang() {
   $("uilang").innerHTML = FLAG[L() === "es" ? "en" : "es"]; /* shows the flag of the language you will switch to */
   $("uilang").title = $("uilang").ariaLabel = tr("switchTo");
   if (!$("msg").querySelector("a")) say("");
-  applyPro(); drawTpls(); markTpl(); renderHelp();
+  applyPro(); drawTpls(); drawTypes(); markTpl(); renderHelp();
 }
 $("lang").addEventListener("change", applyLang);
 $("uilang").onclick = () => { $("lang").value = L() === "es" ? "en" : "es"; applyLang(); preview(); };
@@ -585,7 +667,7 @@ if (back.has("access_token") || back.has("error")) {
   history.replaceState(null,"",location.pathname);
   try {
     const d = JSON.parse(store("sessionStorage","bp_draft"));
-    fields.forEach((f,i) => { if (d.v[i] !== undefined) $(f).value = d.v[i]; }); photos = d.photos; applyLang(); markTpl(); preview();
+    fields.forEach((f,i) => { if (d.v[i] !== undefined) $(f).value = d.v[i]; }); photos = d.photos; typeManual = !!$("btype").value; colorTouched = true; applyLang(); markTpl(); preview();
   } catch {}
   const expected = store("sessionStorage","bp_state");
   store("sessionStorage","bp_state",null);
