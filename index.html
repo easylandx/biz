@@ -242,7 +242,7 @@ $("files").onchange = async e => {
   catch { say(tr("badphoto")); }
 };
 
-const WORKER = "https://bizup.paniaguai.workers.dev"; // Cloudflare Worker with the Google Places key (bizup-worker.js)
+const WORKER = "https://bizpro.paniaguai.workers.dev"; // Cloudflare Worker with the Google Places key (bizup-worker.js)
 $("fill").onclick = async () => {
   if (!needPro("fill", () => $("fill").click())) return;
   const q = gq();
