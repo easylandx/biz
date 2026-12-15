@@ -388,22 +388,6 @@ async function publish(canSignIn) {
 $("pub").onclick = () => publish(true);
 $("address").oninput = e => e.target.value = e.target.value.toLowerCase().replace(/[^a-z0-9-]/g,"");
 
-/* coming back from Netlify */
-const back = new URLSearchParams(location.hash.slice(1));
-if (back.has("access_token") || back.has("error")) {
-  history.replaceState(null,"",location.pathname);
-  try {
-    const d = JSON.parse(store("sessionStorage","bp_draft"));
-    fields.forEach((f,i) => { if (d.v[i] !== undefined) $(f).value = d.v[i]; }); photos = d.photos; markTpl(); preview();
-  } catch {}
-  const expected = store("sessionStorage","bp_state");
-  store("sessionStorage","bp_state",null);
-  if (back.get("access_token") && expected && back.get("state") === expected) {
-    store("sessionStorage","bp_token",back.get("access_token"));
-    publish(false);
-  } else sayBoth(tr("denied"));
-}
-
 /* WhatsApp share button and help dialog, same behaviour as LinkPro. They follow the "Website language" selector. */
 const TXT = {
 en:{share:"Turn your Google listing into a website with BizUp:",label:"Share on WhatsApp",help:"Help",close:"Got it",html:`<h2 id="helpTitle">What is BizUp?</h2>
@@ -537,6 +521,21 @@ $("uilang").onclick = () => { $("lang").value = L() === "es" ? "en" : "es"; appl
 if (/^es/i.test(navigator.language) && !store("sessionStorage","bp_draft")) $("lang").value = "es";
 applyLang();
 markTpl(); preview();
+/* coming back from Netlify (runs last, once UI and the rest are initialized) */
+const back = new URLSearchParams(location.hash.slice(1));
+if (back.has("access_token") || back.has("error")) {
+  history.replaceState(null,"",location.pathname);
+  try {
+    const d = JSON.parse(store("sessionStorage","bp_draft"));
+    fields.forEach((f,i) => { if (d.v[i] !== undefined) $(f).value = d.v[i]; }); photos = d.photos; applyLang(); markTpl(); preview();
+  } catch {}
+  const expected = store("sessionStorage","bp_state");
+  store("sessionStorage","bp_state",null);
+  if (back.get("access_token") && expected && back.get("state") === expected) {
+    store("sessionStorage","bp_token",back.get("access_token"));
+    publish(false);
+  } else sayBoth(tr("denied"));
+}
 </script>
 <script>if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))</script>
 </body>
