@@ -15,16 +15,16 @@
 <meta name="apple-mobile-web-app-title" content="BizUp">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="BizUp by EasyLandX">
-<meta property="og:title" content="BizUp: your Google listing, now a website">
-<meta property="og:description" content="Paste your Google Maps link, get a one-page site and publish it free.">
+<meta property="og:site_name" content="BizPro by EasyLandX">
+<meta property="og:title" content="BizPro: Tu ficha de Google, ahora una web">
+<meta property="og:description" content="Your Google listing, now a website. Paste your Google Maps link, get a one-page site and publish it free.">
 <meta property="og:url" content="https://easylandx.github.io/biz/">
 <meta property="og:image" content="https://easylandx.github.io/biz/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="BizUp: your Google listing, now a website">
-<meta name="twitter:description" content="Paste your Google Maps link, get a one-page site and publish it free.">
+<meta name="twitter:title" content="BizPro: Tu ficha de Google, ahora una web">
+<meta name="twitter:description" content="Your Google listing, now a website. Paste your Google Maps link, get a one-page site and publish it free.">
 <meta name="twitter:image" content="https://easylandx.github.io/biz/og.png">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <style>
@@ -132,7 +132,7 @@ body.free #fill::after{content:"PRO";margin-left:8px;padding:1px 7px;border-radi
  <p id="upfeat" hidden></p>
  <p data-ui="upIntro">Pro unlocks:</p>
  <ul data-uih="upList"></ul>
- <a class="upbuy" id="upbuy" href="https://buy.stripe.com/8x214m1zVgBpcnc5nW0Jq0k" target="_blank" rel="noopener" data-ui="upBuy">Get BizUp Pro</a>
+ <a class="upbuy" id="upbuy" href="https://buy.stripe.com/fZufZg2DZ3OD4UK3fO0Jq0j" target="_blank" rel="noopener" data-ui="upBuy">Get BizUp Pro</a>
  <h3 data-ui="upHave">Already have an unlock code?</h3>
  <div class="uprow"><input id="upcode" autocomplete="off" autocapitalize="characters" spellcheck="false" data-ph="upPh" placeholder="CODE"><button id="upgo" type="button" data-ui="upGo">Activate</button></div>
  <p id="upmsg" role="status"></p>
@@ -468,7 +468,7 @@ tplLabel:"Plantilla",color:"Color",preview:"Vista previa",switchTo:"Switch to En
 badphoto:"No se pudo leer una foto. Prueba con JPG o PNG.",noworker:"La importación de Google aún no está configurada: añade la dirección del Worker.",nouser:"Pega un enlace de Google Maps o escribe nombre y ciudad primero.",reading:"Leyendo Google…",
 done:n=>`Listo, ${n} fotos añadidas. Revisa cada campo antes de publicar.`,fillfail:"No se encontró el negocio. Prueba con nombre y ciudad.",zipdone:"Descomprímelo y arrastra la carpeta a app.netlify.com/drop",noclient:"La publicación aún no está configurada: añade el Client ID de Netlify.",toobig:"Las fotos son demasiado grandes para guardarlas al iniciar sesión. Usa menos fotos.",hosted:"Solo se puede publicar desde",busy:"Publicando…",live:"Tu web está publicada:",makepublic:"Hazla pública",manage:"Gestiónala en Netlify",taken:"Esa dirección ya está ocupada. Prueba con otra.",perr:"No se pudo publicar. Inténtalo de nuevo.",denied:"No se concedió acceso a Netlify."}};
 /* FREE vs PRO. The code is checked in the browser and the unlock is saved only in this browser. */
-const BUY_URL = "https://buy.stripe.com/8x214m1zVgBpcnc5nW0Jq0k", PRO_CODES = ["BIZUP"];
+const BUY_URL = "https://buy.stripe.com/fZufZg2DZ3OD4UK3fO0Jq0j", PRO_CODES = ["BIZUP"];
 const validCode = c => PRO_CODES.includes(String(c || "").trim().toUpperCase());
 const ga = (n, p) => { try { gtag("event", n, p || {}); } catch {} };
 let proPending = null, toastT;
