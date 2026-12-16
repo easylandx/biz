@@ -280,7 +280,7 @@ function page(live) {
   const list = $("services").value.split("\n").filter(x => x.trim()).map(x => `<li>${esc(x)}</li>`).join("");
   const src = (p,i) => live ? `photo${i}.jpg` : p;
   const web = normWeb($("web").value), ig = normIg($("ig").value), fb = normFb($("fb").value);
-  const chip = (u, k, bg, col) => `<a href="${esc(u)}" target="_blank" rel="noopener" style="background:${bg};color:${col}">${SOC_ICON[k]}<span>${esc(handleOf(u, k))}</span></a>`;
+  const chip = (u, k, bg, col) => `<a href="${esc(u)}" target="_blank" rel="noopener" aria-label="${esc(handleOf(u, k))}" title="${esc(handleOf(u, k))}" style="background:${bg};color:${col}">${SOC_ICON[k]}</a>`;
   const soc0 = [ig && chip(ig, "ig", "linear-gradient(45deg,#f09433,#dc2743 55%,#bc1888)", "#fff"), fb && chip(fb, "fb", "#1877f2", "#fff"), web && chip(web, "web", c, fg)].filter(Boolean), soc = soc0.length ? `<div class="soc">${soc0.join("")}</div>` : "";
   const name = bizName(), addrRaw = $("addr").value.trim();
   const clean = s => s.replace(/\s+/g," ").trim();
@@ -324,7 +324,7 @@ ${live?'<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="
 <style>*{box-sizing:border-box}body{margin:0;font:17px/1.6 system-ui,sans-serif;padding:calc(32px + env(safe-area-inset-top)) 24px calc(48px + env(safe-area-inset-bottom))}
 main{max-width:640px;margin:auto}img{display:block;width:100%;object-fit:cover}.g{display:grid;grid-template-columns:1fr 1fr;gap:10px}.g img{aspect-ratio:1;border-radius:20px}
 ul{list-style:none;padding:0}li{padding:12px}a.b{display:block;margin:12px 0;padding:15px;font-weight:700;text-align:center;text-decoration:none}
-.soc{display:flex;flex-wrap:nowrap;justify-content:center;gap:8px;margin:10px 0 4px;min-width:0}.soc a{display:inline-flex;align-items:center;gap:6px;flex:0 1 auto;min-width:0;padding:8px 12px;border-radius:99px;font-size:.85rem;font-weight:600;line-height:1.2;text-decoration:none;text-transform:none;letter-spacing:0}.soc svg{width:16px;height:16px;flex:none}.soc span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.soc{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin:12px 0 4px}.soc a{display:flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:50%;text-decoration:none;box-shadow:0 2px 8px #0002}.soc svg{width:22px;height:22px}
 a{color:inherit}small{display:block;margin-top:32px;opacity:.6;text-align:center}.bio{white-space:pre-line}
 ${CSS[tpl](c,fg,!!photos[0])}.rv{margin:12px 0;padding:14px;border-radius:14px;background:rgba(128,128,128,.12)}
 ${bt ? TCSS[bt.k](c,fg) : ""}</style></head><body${bt ? ` class="t-${bt.k}"` : ""}><main>
