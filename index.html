@@ -39,7 +39,6 @@ input[type=color]{height:46px;padding:4px;cursor:pointer}
 #tpls{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 .tp{width:auto;margin:0;padding:8px;border-radius:14px;background:#fff;color:#211a1d;border:2px solid #d5dfee;text-shadow:none;font-size:.85rem}
 .tp.on{border-color:#1a73e8;box-shadow:0 0 0 3px #1a73e833}.tp i{display:block;position:relative;height:46px;border-radius:8px;margin-bottom:6px;border:1px solid #0001}
-.tp i.th{height:auto;aspect-ratio:3/4;overflow:hidden}.tp i.th iframe{position:absolute;top:0;left:0;width:390px;height:520px;border:0;background:#fff;transform-origin:0 0;transform:scale(var(--s,.25));pointer-events:none}
 .tp b,.tp u{position:absolute;left:12%;border-radius:4px}.tp b{top:22%;width:55%;height:7px;background:var(--ink)}.tp u{top:56%;width:72%;height:11px;background:var(--acc,#1a73e8)}
 details summary{color:#1a73e8;cursor:pointer;font-weight:600}#msg a,#pubmsg a{color:#1a73e8}#pubmsg{overflow-wrap:anywhere;font-weight:600;margin:12px 0 0}#pubmsg:empty{display:none}#pubmsg a{display:block}
 label{display:block;font-weight:600;margin:12px 0 4px}
@@ -82,9 +81,6 @@ body.free #fill::after{content:"PRO";margin-left:8px;padding:1px 7px;border-radi
 #toast.show{opacity:1;transform:translate(-50%,0)}
 #uilang{width:42px;height:42px;margin:0;padding:0;border-radius:50%;background:#fff;border:2px solid #1a73e8;overflow:hidden;display:block;line-height:0}
 #uilang svg{width:100%;height:100%;display:block}
-#elxcard{margin:16px 0;padding:16px 18px;border-radius:16px;background:#fff;color:#211a1d;border:2px solid #1a73e8;text-align:left}#elxcard[hidden]{display:none}
-#elxcard b{display:block;font-size:1.05rem;margin-bottom:4px}#elxcard p{margin:0 0 12px}.elxrow{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
-a.elxbtn{display:inline-block;padding:12px 18px;border-radius:99px;background:#1a73e8;color:#fff;font-weight:800;text-decoration:none}#elxsite{color:#1a73e8;font-weight:700}
 .credit{max-width:960px;margin:36px auto 0;padding:18px 0 0;border-top:2px solid #fbbc04;text-align:center;font-size:.9rem;color:#566074;overflow-wrap:anywhere}
 .credit a{color:#1a73e8;font-weight:700;text-decoration:none}.credit a:hover{text-decoration:underline}.credit a:focus-visible{outline:3px solid #0b57d0;outline-offset:3px;border-radius:4px}
 #uilang:focus-visible{outline:3px solid #0b57d0;outline-offset:3px}
@@ -102,7 +98,7 @@ a.elxbtn{display:inline-block;padding:12px 18px;border-radius:99px;background:#1
 </head>
 <body>
 <main>
-<div class="top"><div class="brand"><a class="elx" data-elx="header" href="https://easylandx.github.io/?utm_source=bizup&amp;utm_medium=header&amp;utm_campaign=app" aria-label="EasyLandX"><img src="data:image/jpeg;base64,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" alt="EasyLandX" width="48" height="48"></a><h1><a href="https://easylandx.github.io/biz/"><img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 96 96'%3E%3Crect width='96' height='96' rx='22' fill='%231a73e8'/%3E%3Cpath d='M48 18c-12 0-21 9-21 21 0 15 21 39 21 39s21-24 21-39c0-12-9-21-21-21z' fill='%23fff'/%3E%3Ccircle cx='48' cy='39' r='8' fill='%23fbbc04'/%3E%3C/svg%3E" alt="" width="48" height="48"><b>Biz<span>Up</span></b></a></h1><p class="tag" data-ui="tag">Turn your Google listing into a website and app</p></div>
+<div class="top"><div class="brand"><a class="elx" href="https://easylandx.github.io/" aria-label="EasyLandX"><img src="data:image/jpeg;base64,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" alt="EasyLandX" width="48" height="48"></a><h1><a href="https://easylandx.github.io/biz/"><img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 96 96'%3E%3Crect width='96' height='96' rx='22' fill='%231a73e8'/%3E%3Cpath d='M48 18c-12 0-21 9-21 21 0 15 21 39 21 39s21-24 21-39c0-12-9-21-21-21z' fill='%23fff'/%3E%3Ccircle cx='48' cy='39' r='8' fill='%23fbbc04'/%3E%3C/svg%3E" alt="" width="48" height="48"><b>Biz<span>Up</span></b></a></h1><p class="tag" data-ui="tag">Turn your Google listing into a website and app</p></div>
 <div class="tools"><button id="gopro" type="button" class="pill">⭐ Pro</button><span id="proactive" class="pill" hidden>Pro ✓</span><a id="share" href="#"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg></a><button id="info" type="button" aria-haspopup="dialog">i</button><button id="uilang" type="button">ES</button></div></div>
 <section>
 <label for="gsrc" data-ui="gsrc">Google Maps link, or business name and city</label><input id="gsrc" placeholder="https://maps.app.goo.gl/… · Café Central, Madrid">
@@ -132,7 +128,6 @@ a.elxbtn{display:inline-block;padding:12px 18px;border-radius:99px;background:#1
 <p id="pubmsg" role="status"></p>
 <div class="pubrow"><button id="pub" data-ui="pub">Publish to my Netlify</button><button id="vpub" type="button" data-ui="vpub">Publish to my Vercel</button></div>
 <button id="zip" class="alt" data-ui="zip">Download ZIP</button>
-<div id="elxcard" hidden><b data-ui="elxT"></b><p data-ui="elxP"></p><div class="elxrow"><a id="elxwa" class="elxbtn" data-elx="sample" target="_blank" rel="noopener" data-ui="elxWa"></a><a id="elxsite" data-elx="pack" target="_blank" rel="noopener" data-ui="elxSite"></a></div></div>
 <details><summary data-ui="phs">Publishing help</summary><p data-uih="php">The first time, sign up or log in to Netlify (free) and allow access. The site is created in your own account. New accounts may keep it private: tap <b>Make it public</b>. Each publish uses 15 of the free plan's 300 monthly credits.</p></details>
 </section>
 <section>
@@ -277,10 +272,10 @@ const SOC_ICON = {
   ig: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1.2" fill="currentColor" stroke="none"/></svg>',
   fb: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M14 8.5V6.8c0-.8.2-1.3 1.4-1.3H17V2.2C16.7 2.2 15.8 2 14.8 2 12.4 2 10.8 3.4 10.8 6v2.5H8.2V12h2.6v10H14V12h2.6l.4-3.5H14z"/></svg>',
   web: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg>' };
-function page(live, forceTpl) {
+function page(live) {
   const v = id => esc($(id).value.trim()), es = $("lang").value === "es";
   const c = $("color").value, wa = $("wa").value.replace(/\D/g,""), fg = lum(c) > .45 ? "#111" : "#fff";
-  const want = forceTpl || $("tpl").value, tpl = CSS[want] && (forceTpl || isPro() || FREE_TPLS.includes(want)) ? want : "classic";
+  const tpl = CSS[$("tpl").value] && (isPro() || FREE_TPLS.includes($("tpl").value)) ? $("tpl").value : "classic";
   const tel = $("tel").value.replace(/[^\d+]/g,""), rate = v("rating"), mp = $("maps").value.trim() || (isUrl(gq()) && /google|goo\.gl|g\.page/.test(gq()) ? gq() : $("addr").value.trim() ? "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent($("addr").value) : "");
   const hrs = $("hours").value.split("\n").filter(x => x.trim()).map(x => `<li>${esc(x)}</li>`).join(""), revs = $("reviews").value.split("\n").filter(x => x.trim()).map(x => `<blockquote class="rv">${esc(x)}</blockquote>`).join("");
   const list = $("services").value.split("\n").filter(x => x.trim()).map(x => `<li>${esc(x)}</li>`).join("");
@@ -350,37 +345,12 @@ function markTpl() {
   document.querySelectorAll(".tp").forEach(b => b.classList.toggle("on", b.dataset.t === $("tpl").value));
   $("tpls").style.setProperty("--acc", $("color").value);
 }
-/* live template thumbnails: each tile shows the real template with the person's own data (sample data while the form is empty) */
-let thumbT = 0;
-const SAMPLE = {
-  en: {name:"Café Central", bio:"Coffee, brunch and fresh pastries in the heart of the city.", services:"Flat white - 2.80 €\nAvocado toast - 7 €\nHomemade cheesecake - 4.50 €", hours:"Mon–Fri: 8:00–18:00\nSat–Sun: 9:00–15:00", rating:"4.8 · 132"},
-  es: {name:"Café Central", bio:"Café, brunch y repostería casera en el corazón de la ciudad.", services:"Café con leche - 2,80 €\nTostada de aguacate - 7 €\nTarta de queso casera - 4,50 €", hours:"Lun–Vie: 8:00–18:00\nSáb–Dom: 9:00–15:00", rating:"4.8 · 132"}
-};
-function thumbHtml(k) {
-  const ids = ["name","bio","services","hours","rating"], keep = {}, keepPhotos = photos;
-  const S = SAMPLE[L()] || SAMPLE.en, empty = !$("name").value.trim() && !$("services").value.trim();
-  try {
-    if (empty) ids.forEach(id => { keep[id] = $(id).value; $(id).value = S[id]; });
-    photos = photos.slice(0, 1); /* the cover only, so six thumbnails stay light */
-    return page(false, k);
-  } finally {
-    ids.forEach(id => { if (id in keep) $(id).value = keep[id]; });
-    photos = keepPhotos;
-  }
-}
-function drawThumbs() {
-  clearTimeout(thumbT);
-  thumbT = setTimeout(() => document.querySelectorAll("#tpls .tp").forEach(b => {
-    const f = b.querySelector("iframe"); if (f) f.srcdoc = thumbHtml(b.dataset.t);
-  }), 500);
-}
-if ("ResizeObserver" in window) new ResizeObserver(() => { const th = document.querySelector("#tpls .th"); if (th && th.clientWidth) $("tpls").style.setProperty("--s", th.clientWidth / 390); }).observe($("tpls"));
-const drawTpls = () => { $("tpls").innerHTML = Object.entries(TPLS).map(([k,t]) =>
-  `<button type="button" class="tp${FREE_TPLS.includes(k) ? "" : " lock"}" data-t="${k}"><i class="th" style="background:${t.bg};--ink:${t.ink}"><b></b><u></u><iframe tabindex="-1" aria-hidden="true" title=""></iframe></i>${L()==="es" ? TPLES[k] : t.n}</button>`).join(""); drawThumbs(); };
+const drawTpls = () => $("tpls").innerHTML = Object.entries(TPLS).map(([k,t]) =>
+  `<button type="button" class="tp${FREE_TPLS.includes(k) ? "" : " lock"}" data-t="${k}"><i style="background:${t.bg};--ink:${t.ink}"><b></b><u></u></i>${L()==="es" ? TPLES[k] : t.n}</button>`).join("");
 drawTpls();
-$("tpls").onclick = e => { const b = e.target.closest(".tp"); if (b) { if (!isPro() && !FREE_TPLS.includes(b.dataset.t)) return needPro("tpl"); ga("bizup_template", {tpl: b.dataset.t, pro: isPro()}); $("tpl").value = b.dataset.t; markTpl(); preview(); } };
+$("tpls").onclick = e => { const b = e.target.closest(".tp"); if (b) { if (!isPro() && !FREE_TPLS.includes(b.dataset.t)) return needPro("tpl"); $("tpl").value = b.dataset.t; markTpl(); preview(); } };
 $("color").addEventListener("input", () => { markTpl(); preview(); });
-const preview = () => { $("view").srcdoc = page(false); drawThumbs(); };
+const preview = () => $("view").srcdoc = page(false);
 
 document.querySelector("section").addEventListener("input", e => { if (e.target.id !== "files") preview(); });
 async function shrink(file) {
@@ -458,7 +428,6 @@ $("fill").onclick = async () => {
   const q = gq();
   if (!WORKER) return say(tr("noworker"));
   if (!q) return say(tr("nouser"));
-  ga("bizup_fill", {mode: isUrl(q) ? "link" : "search"});
   $("cands").hidden = true;
   if (isUrl(q)) return fillFrom("q=" + encodeURIComponent(q), q);
   $("fill").disabled = true; say(tr("reading"));
@@ -552,7 +521,7 @@ $("zip").onclick = async () => {
   SITE_URL = ""; /* a downloaded zip has no known address yet, so no absolute links */
   for (const [f, d] of Object.entries(await build())) z.file(f, d);
   a.href = URL.createObjectURL(await z.generateAsync({type:"blob"})); a.download = slug() + ".zip"; a.click();
-  say(tr("zipdone")); showElx(); ga("bizup_zip");
+  say(tr("zipdone"));
 };
 
 /* Publishing, same flow as LinkPro: the user's own Netlify account, no client secret */
@@ -616,17 +585,14 @@ async function publish(canSignIn) {
     $("address").value = site.name;
     const url = site.ssl_url || site.url;
     const link = (h,t) => `<a href="${esc(h)}" target="_blank" rel="noopener">${esc(t)}</a>`;
-    ga("bizup_publish_ok", {host: "netlify"});
     sayBoth(`${tr("live")} ${link(url,url)}<br>${link("https://app.netlify.com/projects/" + site.name + "/configuration/general/#project-visibility",tr("makepublic"))}<br>${link(site.admin_url,tr("manage"))}`, true);
-    showElx(url);
   } catch (e) {
     console.error(e);
     if (e.status === 401) { store("sessionStorage","bp_token",null); if (canSignIn) return authorize(); }
-    ga("bizup_publish_error", {host: "netlify", status: e.status || 0, taken: !!e.taken});
     sayBoth(e.taken ? tr("taken") : tr("perr"));
   } finally { $("pub").disabled = false; }
 }
-$("pub").onclick = () => { ga("bizup_publish_click", {host: "netlify"}); publish(true); };
+$("pub").onclick = () => publish(true);
 $("address").oninput = e => e.target.value = e.target.value.toLowerCase().replace(/[^a-z0-9-]/g,"");
 
 /* Vercel: OAuth code -> Worker -> short-lived token -> deployment from the browser */
@@ -684,19 +650,17 @@ async function publishVercel(canSignIn) {
     store("localStorage","bp_vsite",JSON.stringify({name, biz:bizName()}));
     const url = "https://" + await vercelHost(name);
     if (url !== SITE_URL) { SITE_URL = url; await deployVercel(name); } /* fix absolute SEO links */
-    $("address").value = name; ga("bizup_publish_ok", {host: "vercel"});
+    $("address").value = name;
     sayBoth(`${tr("live")} <a href="${esc(url)}" target="_blank" rel="noopener">${esc(url)}</a><br><a href="https://vercel.com/dashboard" target="_blank" rel="noopener">${esc(tr("vmanage"))}</a>`, true);
-    showElx(url);
   } catch (e) {
     console.error(e);
     if (e.status === 401 || e.status === 403) { store("sessionStorage","bp_vtoken",null); if (canSignIn) return authorizeVercel(); }
-    ga("bizup_publish_error", {host: "vercel", status: e.status || 0});
     sayBoth(e.status === 409 ? tr("taken") : tr("perr"));
   } finally { $("vpub").disabled = $("pub").disabled = false; }
 }
 let host = ""; /* empty until a publish button is chosen: show both */
 const showHost = h => $("suffix").textContent = h || `.netlify.app ${L() === "es" ? "o" : "or"} .vercel.app`;
-$("vpub").onclick = () => { ga("bizup_publish_click", {host: "vercel"}); showHost(host = ".vercel.app"); publishVercel(true); };
+$("vpub").onclick = () => { showHost(host = ".vercel.app"); publishVercel(true); };
 $("pub").addEventListener("click", () => showHost(host = ".netlify.app"));
 for (const [id,h] of [["pub",".netlify.app"],["vpub",".vercel.app"]]) {
   for (const ev of ["pointerenter","focus"]) $(id).addEventListener(ev, () => showHost(h));
@@ -752,8 +716,7 @@ const FLAG = {
 es:`<svg viewBox="0 0 750 500" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="750" height="500" fill="#c60b1e"/><rect y="125" width="750" height="250" fill="#ffc400"/></svg>`,
 en:`<svg viewBox="0 0 60 30" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="60" height="30" fill="#012169"/><path d="M0 0L60 30M60 0L0 30" stroke="#fff" stroke-width="6"/><path d="M0 0L60 30M60 0L0 30" stroke="#c8102e" stroke-width="3"/><path d="M30 0V30M0 15H60" stroke="#fff" stroke-width="10"/><path d="M30 0V30M0 15H60" stroke="#c8102e" stroke-width="6"/></svg>`};
 const UI = {
-en:{elxT:"Want us to build it for you?",elxP:"Your draft is a great start. EasyLandX can build a polished page and a custom mobile app for your business. Get a free courtesy sample, or see the Web page + app pack at 50% off with code EASYX.",elxWa:"Get my free sample",elxSite:"See the pack",elxMsg:(n,u)=>`Hi! I just made a page for "${n}" with BizUp${u?` (${u})`:""} and I'd like a free EasyLandX courtesy sample.`,
-credit:'Made by <a data-elx="footer" href="https://easylandx.github.io/?utm_source=bizup&amp;utm_medium=footer&amp;utm_campaign=app" target="_blank" rel="noopener">easylandx</a>',goproT:"See what BizUp Pro unlocks",activeT:"Your Pro features are unlocked on this device",upTitle:"⭐ BizUp Pro",upClose:"Close",upIntro:"Pro unlocks:",
+en:{credit:'Made by <a href="https://easylandx.github.io" target="_blank" rel="noopener">easylandx</a>',goproT:"See what BizUp Pro unlocks",activeT:"Your Pro features are unlocked on this device",upTitle:"⭐ BizUp Pro",upClose:"Close",upIntro:"Pro unlocks:",
 upList:"<li><b>All 6 templates</b> (Classic and Soft are free).</li><li><b>Up to 8 photos</b> (3 are free).</li><li><b>Fill from Google</b>: import name, hours, phone, reviews and photos in one tap.</li>",
 upBuy:"Get BizUp Pro",upHave:"Already have an unlock code?",upGo:"Activate",upPh:"CODE",upNote:"Your unlock is saved in this browser only, so on another browser or device enter your code again.",
 f_tpl:"The Bold, Elegant, Dark and Gallery templates are Pro features.",f_photos:"Using more than 3 photos is a Pro feature.",f_fill:"Fill from Google is a Pro feature.",
@@ -763,8 +726,7 @@ php:"The first time, sign up or log in to Netlify (free) and allow access. The s
 btype:"Business type",btAuto:"Automatic (generic if not detected)",tplLabel:"Template",color:"Colour",preview:"Preview",switchTo:"Cambiar a español",
 badphoto:"One photo could not be read. Try JPG or PNG.",noworker:"Google import is not set up yet: add the Worker address.",nouser:"Paste a Google Maps link or type the business name and city first.",reading:"Reading Google…",
 done:n=>`Done, ${n} photos added. Check every field before publishing.`,fillfail:"Could not find that business. Try the name and city, or find it on Google Maps and paste the link.",zipdone:"Drag the ZIP onto app.netlify.com/drop, then sign up to keep your site",noclient:"Publishing is not set up yet: add the Netlify Client ID.",toobig:"The photos are too large to keep while signing in. Use fewer photos.",hosted:"Publishing only works at",busy:"Publishing…",live:"Your site is published:",makepublic:"Make it public",manage:"Manage it in Netlify",taken:"That address is already taken. Try another one.",perr:"Publishing failed. Please try again.",denied:"Netlify access was not granted."},
-es:{elxT:"¿Quieres que lo construyamos por ti?",elxP:"Tu borrador es un gran comienzo. EasyLandX puede crear una web cuidada y una app móvil a medida para tu negocio. Pide una muestra de cortesía gratis o descubre el pack Web + app con un 50 % de descuento con el código EASYX.",elxWa:"Quiero mi muestra gratis",elxSite:"Ver el pack",elxMsg:(n,u)=>`¡Hola! Acabo de crear una página para "${n}" con BizUp${u?` (${u})`:""} y me gustaría recibir una muestra de cortesía de EasyLandX.`,
-credit:'Creado por <a data-elx="footer" href="https://easylandx.github.io/?utm_source=bizup&amp;utm_medium=footer&amp;utm_campaign=app" target="_blank" rel="noopener">easylandx</a>',goproT:"Mira qué desbloquea BizUp Pro",activeT:"Tus funciones Pro están desbloqueadas en este dispositivo",upTitle:"⭐ BizUp Pro",upClose:"Cerrar",upIntro:"Pro desbloquea:",
+es:{credit:'Creado por <a href="https://easylandx.github.io" target="_blank" rel="noopener">easylandx</a>',goproT:"Mira qué desbloquea BizUp Pro",activeT:"Tus funciones Pro están desbloqueadas en este dispositivo",upTitle:"⭐ BizUp Pro",upClose:"Cerrar",upIntro:"Pro desbloquea:",
 upList:"<li><b>Las 6 plantillas</b> (Clásica y Suave son gratis).</li><li><b>Hasta 8 fotos</b> (3 son gratis).</li><li><b>Rellenar desde Google</b>: importa nombre, horario, teléfono, opiniones y fotos con un toque.</li>",
 upBuy:"Conseguir BizUp Pro",upHave:"¿Ya tienes un código de desbloqueo?",upGo:"Activar",upPh:"CÓDIGO",upNote:"Tu desbloqueo se guarda solo en este navegador, así que en otro navegador o dispositivo vuelve a escribir tu código.",
 f_tpl:"Las plantillas Atrevida, Elegante, Oscura y Galería son funciones Pro.",f_photos:"Usar más de 3 fotos es una función Pro.",f_fill:"Rellenar desde Google es una función Pro.",
@@ -778,20 +740,6 @@ done:n=>`Listo, ${n} fotos añadidas. Revisa cada campo antes de publicar.`,fill
 const BUY_URL = "https://buy.stripe.com/fZufZg2DZ3OD4UK3fO0Jq0j", PRO_CODES = ["BIZUP"];
 const validCode = c => PRO_CODES.includes(String(c || "").trim().toUpperCase());
 const ga = (n, p) => { try { gtag("event", n, p || {}); } catch {} };
-
-/* EasyLandX promotion: lead card after publish or ZIP, plus per-app tracking (utm_source=bizup) */
-const ELX_APP = "bizup", ELX_PHONE = "34609204298";
-let elxLive = "";
-function elxRefresh() {
-  const c = $("elxcard"); if (!c || c.hidden) return;
-  $("elxwa").href = "https://api.whatsapp.com/send/?phone=" + ELX_PHONE + "&text=" + encodeURIComponent(tr("elxMsg")(bizName(), elxLive));
-  $("elxsite").href = "https://easylandx.github.io/?utm_source=" + ELX_APP + "&utm_medium=card&utm_campaign=app_cta&utm_content=" + slug();
-}
-function showElx(url) {
-  elxLive = url || elxLive; $("elxcard").hidden = false; elxRefresh();
-  ga("elx_card_shown", {app: ELX_APP, via: url ? "publish" : "zip"});
-}
-document.addEventListener("click", e => { const a = e.target.closest("a[data-elx]"); if (a) ga("elx_click", {app: ELX_APP, kind: a.dataset.elx}); });
 let proPending = null, toastT;
 const toast = t => { const el = $("toast"); el.textContent = t; el.classList.add("show"); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove("show"), 3200); };
 function applyPro() {
@@ -842,15 +790,12 @@ $("upgrade").addEventListener("click", e => {
   } catch {}
 })();
 /* one language for the whole app and the website it makes */
-let langSeen = "";
 function applyLang() {
-  if (langSeen && langSeen !== L()) ga("bizup_lang", {lang: L()});
-  langSeen = L();
   document.documentElement.lang = L();
   document.querySelectorAll("[data-ui]").forEach(e => e.textContent = tr(e.dataset.ui));
   document.querySelectorAll("[data-uih]").forEach(e => e.innerHTML = tr(e.dataset.uih));
   document.querySelectorAll("[data-ph]").forEach(e => e.placeholder = tr(e.dataset.ph));
-  $("view").title = tr("preview"); elxRefresh();
+  $("view").title = tr("preview");
   $("uilang").innerHTML = FLAG[L() === "es" ? "en" : "es"]; /* shows the flag of the language you will switch to */
   $("uilang").title = $("uilang").ariaLabel = tr("switchTo");
   if (!$("msg").querySelector("a")) say("");
