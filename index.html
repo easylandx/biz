@@ -116,7 +116,7 @@ body.free #fill::after{content:"PRO";margin-left:8px;padding:1px 7px;border-radi
 <label for="reviews" data-ui="reviews">Reviews to show, one per line (Name: text)</label><textarea id="reviews" rows="3"></textarea>
 <label for="files" data-ui="files">Photos (up to 8, the first is the cover)</label><input id="files" type="file" accept="image/*" multiple>
 <label for="lang" data-ui="lang">Language (app and website)</label><select id="lang"><option value="en">English</option><option value="es">Español</option></select>
-<label for="address" data-ui="address">Page address (optional)</label><input id="address" maxlength="50" autocapitalize="none" placeholder="cafe-central"><small id="suffix">.netlify.app</small>
+<label for="address" data-ui="address">Page address (optional)</label><input id="address" maxlength="50" autocapitalize="none" placeholder="cafe-central"><small id="suffix">.netlify.app or .vercel.app</small>
 <p id="pubmsg" role="status"></p>
 <div class="pubrow"><button id="pub" data-ui="pub">Publish to my Netlify</button><button id="vpub" type="button" data-ui="vpub">Publish to my Vercel</button></div>
 <button id="zip" class="alt" data-ui="zip">Download ZIP</button>
@@ -592,8 +592,8 @@ async function publishVercel(canSignIn) {
     sayBoth(e.status === 409 ? tr("taken") : tr("perr"));
   } finally { $("vpub").disabled = $("pub").disabled = false; }
 }
-let host = ".netlify.app";
-const showHost = h => $("suffix").textContent = h;
+let host = ""; /* empty until a publish button is chosen: show both */
+const showHost = h => $("suffix").textContent = h || `.netlify.app ${L() === "es" ? "o" : "or"} .vercel.app`;
 $("vpub").onclick = () => { showHost(host = ".vercel.app"); publishVercel(true); };
 $("pub").addEventListener("click", () => showHost(host = ".netlify.app"));
 for (const [id,h] of [["pub",".netlify.app"],["vpub",".vercel.app"]]) {
@@ -733,7 +733,7 @@ function applyLang() {
   $("uilang").innerHTML = FLAG[L() === "es" ? "en" : "es"]; /* shows the flag of the language you will switch to */
   $("uilang").title = $("uilang").ariaLabel = tr("switchTo");
   if (!$("msg").querySelector("a")) say("");
-  applyPro(); drawTpls(); drawTypes(); markTpl(); renderHelp();
+  applyPro(); drawTpls(); drawTypes(); markTpl(); renderHelp(); showHost(host);
 }
 $("lang").addEventListener("change", applyLang);
 $("uilang").onclick = () => { $("lang").value = L() === "es" ? "en" : "es"; applyLang(); preview(); };
