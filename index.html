@@ -370,6 +370,9 @@ $("files").onchange = async e => {
 };
 
 const WORKER = "https://bizpro.paniaguai.workers.dev"; // Cloudflare Worker with the Google Places key (bizup-worker.js)
+/* Owner access: the key is saved in this browser only (see the #owner= link below) and sent as a header; the Worker checks it */
+const OWNER_STORE = "bizup_owner";
+const wfetch = (url, opt = {}) => { const k = store("localStorage", OWNER_STORE); return fetch(url, k ? { ...opt, headers: { ...(opt.headers || {}), "x-owner-key": k } } : opt); };
 const showCands = (list, q) => {
   const box = $("cands"), mk = (cls, fn) => { const b = document.createElement("button"); b.type = "button"; b.className = cls; b.onclick = fn; return b; };
   box.replaceChildren(...list.map(x => { const b = mk("cand", () => { box.hidden = true; fillFrom("id=" + encodeURIComponent(x.id), q); }), n = document.createElement("b"), t = document.createElement("span");
@@ -382,7 +385,7 @@ async function readWeb(loud) { /* public info from the business's own website: d
   const w = $("web").value.trim(); if (!w || !WORKER) return;
   if (loud) { $("readweb").disabled = true; say(tr("reading")); }
   try {
-    const r = await fetch(WORKER + "?site=" + encodeURIComponent(w) + "&lang=" + L()), d = await r.json();
+    const r = await wfetch(WORKER + "?site=" + encodeURIComponent(w) + "&lang=" + L()), d = await r.json();
     if (!r.ok) throw new Error(d.error);
     const set = (id, v) => { if (v && !$(id).value.trim()) $(id).value = v; };
     if (d.description && $("bio").value.trim().length < 40) $("bio").value = d.description;
@@ -397,7 +400,7 @@ async function fillFrom(qs, q) {
   $("fill").disabled = true; $("pubmsg").textContent = ""; say(tr("reading"));
   autoType([], q); /* what the user typed, e.g. "Peluquería Ana, Madrid" */
   try {
-    const r = await fetch(WORKER + "?" + qs + "&lang=" + L()), d = await r.json();
+    const r = await wfetch(WORKER + "?" + qs + "&lang=" + L()), d = await r.json();
     if (!r.ok) throw new Error(d.error);
     const set = (id, v) => { if (v) $(id).value = v; };
     set("name", d.name); set("bio", d.bio); set("addr", d.address); set("maps", d.mapsUrl); set("tel", d.phone);
@@ -410,7 +413,7 @@ async function fillFrom(qs, q) {
     autoType([d.primaryType, ...(Array.isArray(d.types) ? d.types : []), d.type, d.category], [d.name, d.bio, (d.services || []).join(" ")].join(" "));
     await readWeb(false); /* extra source: their own website */
     const got = await Promise.allSettled((d.photos || []).slice(0, isPro() ? 8 : 3).map(async u => {
-      const p = await fetch(WORKER + "?img=" + encodeURIComponent(u));
+      const p = await wfetch(WORKER + "?img=" + encodeURIComponent(u));
       if (!p.ok) throw new Error();
       return shrink(await p.blob());
     }));
@@ -433,7 +436,7 @@ $("fill").onclick = async () => {
   $("fill").disabled = true; say(tr("reading"));
   let list = [];
   try {
-    const r = await fetch(WORKER + "?list=1&q=" + encodeURIComponent(q) + "&lang=" + L()), d = await r.json();
+    const r = await wfetch(WORKER + "?list=1&q=" + encodeURIComponent(q) + "&lang=" + L()), d = await r.json();
     if (!r.ok) throw new Error(d.error);
     list = d.candidates || [];
   } catch (e) { $("fill").disabled = false; return say(e.message || tr("fillfail")); }
@@ -603,7 +606,7 @@ async function vapi(path, body) {
   const team = store("sessionStorage","bp_vteam");
   if (team) path += (path.includes("?") ? "&" : "?") + "teamId=" + encodeURIComponent(team);
   const opt = {method: body ? "POST" : "GET", body, headers:{Authorization:"Bearer " + store("sessionStorage","bp_vtoken"), ...(body ? {"Content-Type":"application/json"} : {})}};
-  const relay = () => fetch(WORKER + "/api/vercel-proxy?path=" + encodeURIComponent(path), opt);
+  const relay = () => wfetch(WORKER + "/api/vercel-proxy?path=" + encodeURIComponent(path), opt);
   let r;
   if (viaProxy) r = await relay();
   else try { r = await fetch("https://api.vercel.com" + path, opt); } catch { viaProxy = true; r = await relay(); }
@@ -822,13 +825,28 @@ if ((vback.get("state") || "").startsWith("vc.")) (async () => {
   if (!vback.get("code") || vback.get("state") !== expected) return sayBoth(tr("vdenied"));
   sayBoth(tr("busy"));
   try {
-    const r = await fetch(WORKER + "/api/vercel-token", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({code:vback.get("code"), redirect_uri:VERCEL_REDIRECT})});
+    const r = await wfetch(WORKER + "/api/vercel-token", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({code:vback.get("code"), redirect_uri:VERCEL_REDIRECT})});
     const d = await r.json();
     if (!r.ok || !d.access_token) throw new Error("token");
     store("sessionStorage","bp_vtoken",d.access_token);
     store("sessionStorage","bp_vteam",d.team_id || null);
     publishVercel(false);
   } catch (e) { console.error(e); sayBoth(tr("perr")); }
+})();
+/* Owner link: https://easylandx.github.io/biz/#owner=YOUR_KEY saves the key in this browser and removes it from the address bar.
+   #owner=off (or an empty value) forgets it. */
+(function () {
+  const h = new URLSearchParams(location.hash.slice(1));
+  if (!h.has("owner")) return;
+  const k = h.get("owner").trim();
+  h.delete("owner"); const rest = h.toString();
+  try { history.replaceState(null, "", location.pathname + location.search + (rest ? "#" + rest : "")); } catch {}
+  if (!k || k.toLowerCase() === "off") { store("localStorage", OWNER_STORE, null); toast(L() === "es" ? "Modo propietario desactivado" : "Owner mode off"); return; }
+  store("localStorage", OWNER_STORE, k);
+  fetch(WORKER + "?whoami=1", { headers: { "x-owner-key": k } }).then(r => r.json()).then(d => {
+    if (d.owner) toast(L() === "es" ? "Modo propietario activado: sin límites" : "Owner mode on: no limits");
+    else { store("localStorage", OWNER_STORE, null); toast(L() === "es" ? "Clave de propietario no válida" : "Owner key not valid"); }
+  }).catch(() => toast(L() === "es" ? "No se pudo comprobar la clave" : "Could not check the key"));
 })();
 /* coming back from Netlify (runs last, once UI and the rest are initialized) */
 const back = new URLSearchParams(location.hash.slice(1));
