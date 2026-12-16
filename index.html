@@ -45,6 +45,7 @@ label{display:block;font-weight:600;margin:12px 0 4px}
 input,textarea,select{width:100%;font:inherit;padding:11px;border:1px solid #bccbe0;border-radius:10px;background:#fff;color:inherit}
 button{width:100%;font:inherit;font-weight:700;padding:14px;margin-top:12px;border:0;border-radius:99px;background:var(--btn);color:#fff;text-shadow:0 1px 2px #0004;cursor:pointer}
 .pubrow{display:flex;flex-wrap:wrap;gap:0 10px}.pubrow button{flex:1 1 200px;width:auto}
+#cands[hidden]{display:none}#cands button.cand{display:block;text-align:left;background:#fff;color:inherit;border:1px solid #bccbe0;border-radius:14px;padding:12px 14px;margin-top:8px;text-shadow:none;font-weight:400}#cands button.cand b{display:block}#cands button.cand span{display:block;opacity:.7;font-size:.9em}#cands button.none{background:none;color:#1a73e8;text-shadow:none;font-weight:600;padding:8px}
 button.alt{background:#fff;color:#1a73e8;border:2px solid #1a73e8;text-shadow:none}
 iframe{width:100%;height:680px;border:8px solid #0b2a5b;border-radius:32px;background:#fff}
 #msg{overflow-wrap:anywhere;font-weight:600;margin:8px 0;min-height:1.5em}
@@ -102,6 +103,8 @@ body.free #fill::after{content:"PRO";margin-left:8px;padding:1px 7px;border-radi
 <label for="gsrc" data-ui="gsrc">Google Maps link, or business name and city</label><input id="gsrc" placeholder="https://maps.app.goo.gl/… · Café Central, Madrid">
 <button id="fill" class="alt" data-ui="fill">Fill from Google</button>
 <small data-ui="fillnote">Paste the link from Google Maps (Share) or type the name and city. Import only your own business.</small>
+<small><a id="gsearch" href="https://www.google.com/maps" target="_blank" rel="noopener" data-ui="gsearch">Find my business on Google Maps</a></small>
+<div id="cands" hidden></div>
 <p id="msg" role="status"></p>
 <label for="btype" data-ui="btype">Business type</label><select id="btype"></select>
 <label for="name" data-ui="name">Business name</label><input id="name" placeholder="Café Central">
@@ -112,6 +115,9 @@ body.free #fill::after{content:"PRO";margin-left:8px;padding:1px 7px;border-radi
 <label for="wa" data-ui="wa">WhatsApp number with country code</label><input id="wa" type="tel" placeholder="+34 600 000 000">
 <label for="addr" data-ui="addr">Address (optional)</label><input id="addr">
 <label for="maps" data-ui="maps">Google Maps link (optional)</label><input id="maps" inputmode="url">
+<label for="web" data-ui="web">Your website (optional)</label><input id="web" inputmode="url" placeholder="https://…">
+<button id="readweb" type="button" class="alt" data-ui="readweb">Read my website</button>
+<label for="ig" data-ui="ig">Instagram (optional)</label><input id="ig" placeholder="@cafecentral">
 <label for="rating" data-ui="rating">Rating (optional)</label><input id="rating" placeholder="4.8 · 132">
 <label for="reviews" data-ui="reviews">Reviews to show, one per line (Name: text)</label><textarea id="reviews" rows="3"></textarea>
 <label for="files" data-ui="files">Photos (up to 8, the first is the cover)</label><input id="files" type="file" accept="image/*" multiple>
@@ -254,6 +260,8 @@ stay:(c,fg)=>TCOMMON(c,fg)+`body.t-stay{font-family:Georgia,"Times New Roman",se
 .t-stay .card{text-align:center;border:1px solid ${c}55;background:transparent}.t-stay .card::before{content:"◆";display:block;color:${c};font-size:.7rem;margin-bottom:4px}`
 };
 
+const normWeb = x => { x = x.trim(); if (!x) return ""; if (!/^https?:\/\//i.test(x)) x = "https://" + x.replace(/^\/+/, ""); return /^https?:\/\/[^\s"'<>]+$/i.test(x) ? x : ""; };
+const normIg = x => { x = x.trim(); if (!x) return ""; const m = x.match(/instagram\.com\/([\w.]+)/i), hd = m ? m[1] : x.replace(/^@/, ""); return /^[\w.]{1,30}$/.test(hd) ? "https://instagram.com/" + hd : ""; };
 function page(live) {
   const v = id => esc($(id).value.trim()), es = $("lang").value === "es";
   const c = $("color").value, wa = $("wa").value.replace(/\D/g,""), fg = lum(c) > .45 ? "#111" : "#fff";
@@ -262,7 +270,7 @@ function page(live) {
   const hrs = $("hours").value.split("\n").filter(x => x.trim()).map(x => `<li>${esc(x)}</li>`).join(""), revs = $("reviews").value.split("\n").filter(x => x.trim()).map(x => `<blockquote class="rv">${esc(x)}</blockquote>`).join("");
   const list = $("services").value.split("\n").filter(x => x.trim()).map(x => `<li>${esc(x)}</li>`).join("");
   const src = (p,i) => live ? `photo${i}.jpg` : p;
-  const name = bizName(), addrRaw = $("addr").value.trim();
+  const name = bizName(), addrRaw = $("addr").value.trim(), web = normWeb($("web").value), ig = normIg($("ig").value);
   const clean = s => s.replace(/\s+/g," ").trim();
   const cut = (s,n) => s.length <= n ? s : s.slice(0,n-1).replace(/\s+\S*$/,"") + "…";
   const parts = addrRaw.split(",").map(x => x.trim()).filter(Boolean);
@@ -290,6 +298,7 @@ function page(live) {
   if (tel) ld.telephone = tel;
   if (addrRaw) ld.address = {"@type":"PostalAddress",streetAddress:parts.length > 1 ? parts[0] : addrRaw,...(city && {addressLocality:city})};
   if (isUrl(mp)) ld.hasMap = mp;
+  if (ig) ld.sameAs = [ig];
   const seo = `<meta name="description" content="${esc(desc)}">` + (live ? `
 <meta name="robots" content="index,follow,max-image-preview:large">${base ? `<link rel="canonical" href="${base}">` : ""}
 <meta property="og:type" content="website"><meta property="og:site_name" content="${esc(name)}"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}">${base ? `<meta property="og:url" content="${base}">` : ""}
@@ -314,6 +323,7 @@ ${stepsHtml}
 <div class="g">${photos.slice(1).map((p,i)=>`<img src="${src(p,i+1)}" alt="">`).join("")}</div>
 ${revs?`<h2>${es?"Opiniones":"Reviews"}</h2>${revs}`:""}
 ${v("addr")?`<p style="text-align:center">📍 ${v("addr")}</p>`:""}
+${ig||web?`<p style="text-align:center">${ig?`<a href="${esc(ig)}">Instagram</a>`:""}${ig&&web?" · ":""}${web?`<a href="${esc(web)}">${es?"Web":"Website"}</a>`:""}</p>`:""}
 <small><a href="https://easylandx.github.io/biz/?utm_source=madewith&amp;utm_medium=footer&amp;utm_content=${slug()}" target="_blank" rel="noopener">Made with BizUp</a></small></main>
 ${live?'<script>if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js")<\/script>':""}
 </body></html>`;
@@ -347,15 +357,34 @@ $("files").onchange = async e => {
 };
 
 const WORKER = "https://bizpro.paniaguai.workers.dev"; // Cloudflare Worker with the Google Places key (bizup-worker.js)
-$("fill").onclick = async () => {
-  if (!needPro("fill", () => $("fill").click())) return;
-  const q = gq();
-  if (!WORKER) return say(tr("noworker"));
-  if (!q) return say(tr("nouser"));
+const showCands = (list, q) => {
+  const box = $("cands"), mk = (cls, fn) => { const b = document.createElement("button"); b.type = "button"; b.className = cls; b.onclick = fn; return b; };
+  box.replaceChildren(...list.map(x => { const b = mk("cand", () => { box.hidden = true; fillFrom("id=" + encodeURIComponent(x.id), q); }), n = document.createElement("b"), t = document.createElement("span");
+    n.textContent = x.name; t.textContent = [x.type, x.address].filter(Boolean).join(" · "); b.append(n, t); return b; }),
+    (() => { const b = mk("none", () => { box.hidden = true; say(tr("fillfail")); }); b.textContent = tr("noneOf"); return b; })());
+  box.hidden = false;
+};
+
+async function readWeb(loud) { /* public info from the business's own website: description, Instagram, WhatsApp, phone */
+  const w = $("web").value.trim(); if (!w || !WORKER) return;
+  if (loud) { $("readweb").disabled = true; say(tr("reading")); }
+  try {
+    const r = await fetch(WORKER + "?site=" + encodeURIComponent(w) + "&lang=" + L()), d = await r.json();
+    if (!r.ok) throw new Error(d.error);
+    const set = (id, v) => { if (v && !$(id).value.trim()) $(id).value = v; };
+    if (d.description && $("bio").value.trim().length < 40) $("bio").value = d.description;
+    set("ig", d.instagram); set("tel", d.phone); set("wa", d.whatsapp ? "+" + d.whatsapp : "");
+    preview(); if (loud) say(tr("webdone"));
+  } catch (e) { if (loud) say(e.message || tr("webfail")); }
+  if (loud) $("readweb").disabled = false;
+}
+$("readweb").onclick = () => $("web").value.trim() ? readWeb(true) : say(tr("webnone"));
+
+async function fillFrom(qs, q) {
   $("fill").disabled = true; $("pubmsg").textContent = ""; say(tr("reading"));
   autoType([], q); /* what the user typed, e.g. "Peluquería Ana, Madrid" */
   try {
-    const r = await fetch(WORKER + "?q=" + encodeURIComponent(q) + "&lang=" + L()), d = await r.json();
+    const r = await fetch(WORKER + "?" + qs + "&lang=" + L()), d = await r.json();
     if (!r.ok) throw new Error(d.error);
     const set = (id, v) => { if (v) $(id).value = v; };
     set("name", d.name); set("bio", d.bio); set("addr", d.address); set("maps", d.mapsUrl); set("tel", d.phone);
@@ -363,8 +392,10 @@ $("fill").onclick = async () => {
     set("rating", d.rating ? d.rating + " · " + d.count : "");
     set("reviews", (d.reviews || []).map(x => `${x.author}: ${x.text.replace(/\s+/g," ").slice(0,220)} (${"★".repeat(x.rating)})`).join("\n"));
     if (/^\+34\s?[67]/.test(d.phone || "")) $("wa").value = d.phone;
+    if (d.website && !$("web").value.trim()) $("web").value = d.website;
     if (!$("address").value) $("address").value = slug();
     autoType([d.primaryType, ...(Array.isArray(d.types) ? d.types : []), d.type, d.category], [d.name, d.bio, (d.services || []).join(" ")].join(" "));
+    await readWeb(false); /* extra source: their own website */
     const got = await Promise.allSettled((d.photos || []).slice(0, isPro() ? 8 : 3).map(async u => {
       const p = await fetch(WORKER + "?img=" + encodeURIComponent(u));
       if (!p.ok) throw new Error();
@@ -375,6 +406,28 @@ $("fill").onclick = async () => {
     say(tr("done", photos.length));
   } catch (e) { say(e.message || tr("fillfail")); }
   $("fill").disabled = false;
+}
+
+$("gsearch").onclick = () => { const q = gq(); $("gsearch").href = q && !isUrl(q) ? "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(q) : "https://www.google.com/maps"; };
+
+$("fill").onclick = async () => {
+  if (!needPro("fill", () => $("fill").click())) return;
+  const q = gq();
+  if (!WORKER) return say(tr("noworker"));
+  if (!q) return say(tr("nouser"));
+  $("cands").hidden = true;
+  if (isUrl(q)) return fillFrom("q=" + encodeURIComponent(q), q);
+  $("fill").disabled = true; say(tr("reading"));
+  let list = [];
+  try {
+    const r = await fetch(WORKER + "?list=1&q=" + encodeURIComponent(q) + "&lang=" + L()), d = await r.json();
+    if (!r.ok) throw new Error(d.error);
+    list = d.candidates || [];
+  } catch (e) { $("fill").disabled = false; return say(e.message || tr("fillfail")); }
+  $("fill").disabled = false;
+  if (!list.length) return say(tr("fillfail"));
+  if (list.length === 1) return fillFrom("id=" + encodeURIComponent(list[0].id), q);
+  showCands(list, q); say(tr("pickone"));
 };
 
 async function icon(size) {
@@ -463,7 +516,7 @@ const CLIENT_ID = "_YkUTHPScyc7BTufMwGtB2aips2YbhsyGBP40EJMhd0"; // Client ID of
 const REDIRECT = "https://easylandx.github.io/biz"; // must match that app's redirect URI exactly
 const API = "https://api.netlify.com/api/v1";
 const store = (area,k,v) => { try { const s = window[area]; if (v === undefined) return s.getItem(k); v === null ? s.removeItem(k) : s.setItem(k,v); return true; } catch { return null; } };
-const fields = ["name","bio","services","hours","gsrc","tel","wa","addr","maps","rating","reviews","color","lang","address","tpl","btype"];
+const fields = ["name","bio","services","hours","gsrc","tel","wa","addr","maps","rating","reviews","color","lang","address","tpl","btype","web","ig"];
 
 function authorize() {
   if (!CLIENT_ID) return sayBoth(tr("noclient"));
@@ -655,21 +708,21 @@ upList:"<li><b>All 6 templates</b> (Classic and Soft are free).</li><li><b>Up to
 upBuy:"Get BizUp Pro",upHave:"Already have an unlock code?",upGo:"Activate",upPh:"CODE",upNote:"Your unlock is saved in this browser only, so on another browser or device enter your code again.",
 f_tpl:"The Bold, Elegant, Dark and Gallery templates are Pro features.",f_photos:"Using more than 3 photos is a Pro feature.",f_fill:"Fill from Google is a Pro feature.",
 upBad:"That code is not valid. Check it and try again.",upSave:"Could not save the unlock in this browser. Allow storage and try again.",unlocked:"Pro unlocked ✓",badUrl:"That unlock code is not valid.",
-tag:"Turn your Google listing into a website and app",gsrc:"Google Maps link, or business name and city",hours:"Opening hours, one per line",tel:"Phone",maps:"Google Maps link (optional)",rating:"Rating (optional)",reviews:"Reviews to show, one per line (Name: text)",fill:"Fill from Google",fillnote:"Paste the link from Google Maps (Share) or type the name and city. Import only your own business.",name:"Business name",bio:"Description",services:"Services, one per line",svcph:"Menu del día - 14 €",wa:"WhatsApp number with country code",addr:"Address (optional)",files:"Photos (3 free, up to 8 with Pro; the first is the cover)",lang:"Language (app and website)",address:"Page address (optional)",pub:"Publish to my Netlify",vpub:"Publish to my Vercel",vdenied:"Vercel access was not granted.",vmanage:"Manage it in Vercel",replace:n=>`Your Vercel account already has a project called "${n}". Replace its website?`,zip:"Download ZIP",phs:"Publishing help",
+tag:"Turn your Google listing into a website and app",gsearch:"Find my business on Google Maps",web:"Your website (optional)",readweb:"Read my website",ig:"Instagram (optional)",pickone:"Which one is your business?",noneOf:"None of these",webdone:"Website read. Check the fields.",webfail:"Could not read that website.",webnone:"Type your website address first.",gsrc:"Google Maps link, or business name and city",hours:"Opening hours, one per line",tel:"Phone",maps:"Google Maps link (optional)",rating:"Rating (optional)",reviews:"Reviews to show, one per line (Name: text)",fill:"Fill from Google",fillnote:"Paste the link from Google Maps (Share) or type the name and city. Import only your own business.",name:"Business name",bio:"Description",services:"Services, one per line",svcph:"Menu del día - 14 €",wa:"WhatsApp number with country code",addr:"Address (optional)",files:"Photos (3 free, up to 8 with Pro; the first is the cover)",lang:"Language (app and website)",address:"Page address (optional)",pub:"Publish to my Netlify",vpub:"Publish to my Vercel",vdenied:"Vercel access was not granted.",vmanage:"Manage it in Vercel",replace:n=>`Your Vercel account already has a project called "${n}". Replace its website?`,zip:"Download ZIP",phs:"Publishing help",
 php:"The first time, sign up or log in to Netlify (free) and allow access. The site is created in your own account. New accounts may keep it private: tap <b>Make it public</b>. Each publish uses 15 of the free plan's 300 monthly credits.<br><b>Vercel:</b> allow access and your site goes to your own account at .vercel.app. The free Hobby plan is for non-commercial use only.",
 btype:"Business type",btAuto:"Automatic (generic if not detected)",tplLabel:"Template",color:"Colour",preview:"Preview",switchTo:"Cambiar a español",
 badphoto:"One photo could not be read. Try JPG or PNG.",noworker:"Google import is not set up yet: add the Worker address.",nouser:"Paste a Google Maps link or type the business name and city first.",reading:"Reading Google…",
-done:n=>`Done, ${n} photos added. Check every field before publishing.`,fillfail:"Could not find that business. Try the name and city.",zipdone:"Drag the ZIP onto app.netlify.com/drop, then sign up to keep your site",noclient:"Publishing is not set up yet: add the Netlify Client ID.",toobig:"The photos are too large to keep while signing in. Use fewer photos.",hosted:"Publishing only works at",busy:"Publishing…",live:"Your site is published:",makepublic:"Make it public",manage:"Manage it in Netlify",taken:"That address is already taken. Try another one.",perr:"Publishing failed. Please try again.",denied:"Netlify access was not granted."},
+done:n=>`Done, ${n} photos added. Check every field before publishing.`,fillfail:"Could not find that business. Try the name and city, or find it on Google Maps and paste the link.",zipdone:"Drag the ZIP onto app.netlify.com/drop, then sign up to keep your site",noclient:"Publishing is not set up yet: add the Netlify Client ID.",toobig:"The photos are too large to keep while signing in. Use fewer photos.",hosted:"Publishing only works at",busy:"Publishing…",live:"Your site is published:",makepublic:"Make it public",manage:"Manage it in Netlify",taken:"That address is already taken. Try another one.",perr:"Publishing failed. Please try again.",denied:"Netlify access was not granted."},
 es:{credit:'Creado por <a href="https://easylandx.github.io" target="_blank" rel="noopener">easylandx</a>',goproT:"Mira qué desbloquea BizUp Pro",activeT:"Tus funciones Pro están desbloqueadas en este dispositivo",upTitle:"⭐ BizUp Pro",upClose:"Cerrar",upIntro:"Pro desbloquea:",
 upList:"<li><b>Las 6 plantillas</b> (Clásica y Suave son gratis).</li><li><b>Hasta 8 fotos</b> (3 son gratis).</li><li><b>Rellenar desde Google</b>: importa nombre, horario, teléfono, opiniones y fotos con un toque.</li>",
 upBuy:"Conseguir BizUp Pro",upHave:"¿Ya tienes un código de desbloqueo?",upGo:"Activar",upPh:"CÓDIGO",upNote:"Tu desbloqueo se guarda solo en este navegador, así que en otro navegador o dispositivo vuelve a escribir tu código.",
 f_tpl:"Las plantillas Atrevida, Elegante, Oscura y Galería son funciones Pro.",f_photos:"Usar más de 3 fotos es una función Pro.",f_fill:"Rellenar desde Google es una función Pro.",
 upBad:"Ese código no es válido. Revísalo e inténtalo de nuevo.",upSave:"No se pudo guardar el desbloqueo en este navegador. Permite el almacenamiento e inténtalo de nuevo.",unlocked:"Pro desbloqueado ✓",badUrl:"Ese código de desbloqueo no es válido.",
-tag:"Convierte tu ficha de Google en una web y una app",gsrc:"Enlace de Google Maps, o nombre y ciudad del negocio",hours:"Horario, uno por línea",tel:"Teléfono",maps:"Enlace de Google Maps (opcional)",rating:"Valoración (opcional)",reviews:"Opiniones a mostrar, una por línea (Nombre: texto)",fill:"Rellenar desde Google",fillnote:"Pega el enlace de Google Maps (Compartir) o escribe nombre y ciudad. Importa solo tu propio negocio.",name:"Nombre del negocio",bio:"Descripción",services:"Servicios, uno por línea",svcph:"Menú del día - 14 €",wa:"WhatsApp con prefijo del país",addr:"Dirección (opcional)",files:"Fotos (3 gratis, hasta 8 con Pro; la primera es la portada)",lang:"Idioma (app y web)",address:"Dirección de tu página (opcional)",pub:"Publicar en mi Netlify",vpub:"Publicar en mi Vercel",vdenied:"No se concedió acceso a Vercel.",vmanage:"Gestiónala en Vercel",replace:n=>`Tu cuenta de Vercel ya tiene un proyecto llamado "${n}". ¿Reemplazar su web?`,zip:"Descargar ZIP",phs:"Ayuda para publicar",
+tag:"Convierte tu ficha de Google en una web y una app",gsearch:"Buscar mi negocio en Google Maps",web:"Tu web (opcional)",readweb:"Leer mi web",ig:"Instagram (opcional)",pickone:"¿Cuál es tu negocio?",noneOf:"Ninguno de estos",webdone:"Web leída. Revisa los campos.",webfail:"No se pudo leer esa web.",webnone:"Escribe primero la dirección de tu web.",gsrc:"Enlace de Google Maps, o nombre y ciudad del negocio",hours:"Horario, uno por línea",tel:"Teléfono",maps:"Enlace de Google Maps (opcional)",rating:"Valoración (opcional)",reviews:"Opiniones a mostrar, una por línea (Nombre: texto)",fill:"Rellenar desde Google",fillnote:"Pega el enlace de Google Maps (Compartir) o escribe nombre y ciudad. Importa solo tu propio negocio.",name:"Nombre del negocio",bio:"Descripción",services:"Servicios, uno por línea",svcph:"Menú del día - 14 €",wa:"WhatsApp con prefijo del país",addr:"Dirección (opcional)",files:"Fotos (3 gratis, hasta 8 con Pro; la primera es la portada)",lang:"Idioma (app y web)",address:"Dirección de tu página (opcional)",pub:"Publicar en mi Netlify",vpub:"Publicar en mi Vercel",vdenied:"No se concedió acceso a Vercel.",vmanage:"Gestiónala en Vercel",replace:n=>`Tu cuenta de Vercel ya tiene un proyecto llamado "${n}". ¿Reemplazar su web?`,zip:"Descargar ZIP",phs:"Ayuda para publicar",
 php:"La primera vez, regístrate o entra en Netlify (gratis) y da permiso. La web se crea en tu propia cuenta. Las cuentas nuevas pueden dejarla en privado: toca <b>Hazla pública</b>. Cada publicación gasta 15 de los 300 créditos mensuales del plan gratuito.<br><b>Vercel:</b> da permiso y la web se crea en tu cuenta, en .vercel.app. El plan gratuito Hobby es solo para uso no comercial.",
 btype:"Tipo de negocio",btAuto:"Automático (genérico si no se detecta)",tplLabel:"Plantilla",color:"Color",preview:"Vista previa",switchTo:"Switch to English",
 badphoto:"No se pudo leer una foto. Prueba con JPG o PNG.",noworker:"La importación de Google aún no está configurada: añade la dirección del Worker.",nouser:"Pega un enlace de Google Maps o escribe nombre y ciudad primero.",reading:"Leyendo Google…",
-done:n=>`Listo, ${n} fotos añadidas. Revisa cada campo antes de publicar.`,fillfail:"No se encontró el negocio. Prueba con nombre y ciudad.",zipdone:"Arrastra el ZIP a app.netlify.com/drop y regístrate para conservar tu web",noclient:"La publicación aún no está configurada: añade el Client ID de Netlify.",toobig:"Las fotos son demasiado grandes para guardarlas al iniciar sesión. Usa menos fotos.",hosted:"Solo se puede publicar desde",busy:"Publicando…",live:"Tu web está publicada:",makepublic:"Hazla pública",manage:"Gestiónala en Netlify",taken:"Esa dirección ya está ocupada. Prueba con otra.",perr:"No se pudo publicar. Inténtalo de nuevo.",denied:"No se concedió acceso a Netlify."}};
+done:n=>`Listo, ${n} fotos añadidas. Revisa cada campo antes de publicar.`,fillfail:"No se encontró el negocio. Prueba con nombre y ciudad, o búscalo en Google Maps y pega el enlace.",zipdone:"Arrastra el ZIP a app.netlify.com/drop y regístrate para conservar tu web",noclient:"La publicación aún no está configurada: añade el Client ID de Netlify.",toobig:"Las fotos son demasiado grandes para guardarlas al iniciar sesión. Usa menos fotos.",hosted:"Solo se puede publicar desde",busy:"Publicando…",live:"Tu web está publicada:",makepublic:"Hazla pública",manage:"Gestiónala en Netlify",taken:"Esa dirección ya está ocupada. Prueba con otra.",perr:"No se pudo publicar. Inténtalo de nuevo.",denied:"No se concedió acceso a Netlify."}};
 /* FREE vs PRO. The code is checked in the browser and the unlock is saved only in this browser. */
 const BUY_URL = "https://buy.stripe.com/fZufZg2DZ3OD4UK3fO0Jq0j", PRO_CODES = ["BIZUP"];
 const validCode = c => PRO_CODES.includes(String(c || "").trim().toUpperCase());
